@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navigation from '../../components/Navigation.astro';
+import Footer from '../../components/Footer.astro';
+const title = 'Build a Robot Arm: SO-101 Hands-on Workshop';
+const description = 'An SO-101 robotics workshop at PUZL CowOrKing in Budapest, organized by Budapest Hardware Club and Komatachi. 12 December 2026, 13:00–17:00 CET. Free registration is open; places require host approval.';
+---
+<BaseLayout title={title + ' · Budapest Hardware Club'} description={description}
+  ogTitle={title} ogDescription={description}
+  image="https://bhw.hu/images/events/komatachi-so101-dec12-cover-dark-lime.png">
+  <Navigation />
+  <main class="news-page"><section><div class="wrap">
+    <div class="workshop-hero">
+      <div>
+        <span class="eyebrow"><span class="en">Komatachi × Budapest Hardware Club</span><span class="hu">Komatachi × Budapest Hardware Club</span></span>
+        <h1><span class="en">Build a robot arm.</span><span class="hu">Építs robotkart.</span></h1>
+        <p class="lead"><span class="en">A hands-on SO-101 workshop. Build the mechanism, connect the motors, calibrate the joints and make the robot move.</span><span class="hu">Gyakorlati SO-101 workshop: összeszerelés, motorok bekötése, ízületek kalibrálása és a robotkar vezérlése.</span></p>
+        <div class="facts">
+          <p><strong><span class="en">When</span><span class="hu">Időpont</span></strong><span class="en">Saturday, 12 December 2026</span><span class="hu">2026. december 12., szombat</span></p>
+          <p><strong><span class="en">Schedule</span><span class="hu">Időpont</span></strong><span class="en">13:00–17:00 CET</span><span class="hu">13:00–17:00 CET</span></p>
+          <p><strong><span class="en">Venue</span><span class="hu">Helyszín</span></strong>PUZL CowOrKing, Lajos utca 126–130, 1036 Budapest</p>
+        </div>
+        <div class="btns"><a class="btn primary" href="https://luma.com/xxskxame"><span class="en">Request a free place</span><span class="hu">Ingyenes jelentkezés</span></a></div>
+        <p class="registration-note"><span class="en">8 places · Host approval required · Waitlist available</span><span class="hu">8 hely · Szervezői visszaigazolás szükséges · Várólista elérhető</span></p>
+      </div>
+      <figure><img src="/images/events/komatachi-so101-dec12-cover-dark-lime.png" width="1200" height="630" alt="SO-101 workshop: 12 December 2026, 13:00–17:00 CET at PUZL CowOrKing, Budapest" />
+        <figcaption><span class="en">Workshop artwork. Robot photo: TheRobotStudio, Apache 2.0.</span><span class="hu">Workshopgrafika. Robotfotó: TheRobotStudio, Apache 2.0.</span></figcaption></figure>
+    </div>
+    <div class="workshop-body">
+      <h2><span class="en">What you'll do</span><span class="hu">Mit fogunk csinálni?</span></h2>
+      <div class="tracks">
+        <article>
+          <span class="eyebrow"><span class="en">Assembly and wiring</span><span class="hu">Összeszerelés és bekötés</span></span>
+          <h3><span class="en">Build the arm</span><span class="hu">Építsd meg a robotkart</span></h3>
+          <p><span class="en">Identify the parts, assemble an SO-101 arm and connect the motors. We will work in small groups.</span><span class="hu">Megismerjük az alkatrészeket, összeszereljük az SO-101 robotkart, és bekötjük a motorokat. Kis csoportokban dolgozunk.</span></p>
+        </article>
+        <article>
+          <span class="eyebrow"><span class="en">Calibration and control</span><span class="hu">Kalibrálás és vezérlés</span></span>
+          <h3><span class="en">Make it move</span><span class="hu">Mozgasd meg a robotkart</span></h3>
+          <p><span class="en">Calibrate the servos and try the first controlled movements with open-source LeRobot tools.</span><span class="hu">Kalibráljuk a szervókat, és kipróbáljuk az első vezérelt mozgásokat a nyílt forráskódú LeRobot eszközökkel.</span></p>
+        </article>
+      </div>
+      <h2><span class="en">Who can come?</span><span class="hu">Kiknek szól?</span></h2>
+      <p><span class="en">Makers, students, embedded developers and robotics beginners. No soldering. Bring a laptop if you have one. If you own an SO-101 kit, you can bring it for the guided build.</span><span class="hu">Barkácsolóknak, diákoknak, beágyazott rendszerekkel foglalkozóknak és robotikai kezdőknek. Nincs forrasztás. Ha van laptopod vagy saját SO-101 készleted, hozd magaddal.</span></p>
+      <p><span class="en">Shared workshop hardware stays with the organizers. Participation requests are reviewed before confirmation. If you bring your own SO-101 kit, include its motor and power-supply details when you register.</span><span class="hu">A közös robotok a szervezőknél maradnak. A részvételt a szervezők visszaigazolják. Ha saját SO-101 készletet hozol, jelentkezéskor add meg a motorok és a tápegység adatait.</span></p>
+      <h2><span class="en">Hosts</span><span class="hu">Szervezők</span></h2>
+      <p><a href="https://bhw.hu/">Budapest Hardware Club</a> × <a href="https://komatachi.com/">Komatachi</a>. <span class="en">Venue partner:</span><span class="hu">Helyszínpartner:</span> PUZL CowOrKing.</p>
+    </div>
+  </div></section></main>
+  <Footer />
+</BaseLayout>
+<style>
+.workshop-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:60px;align-items:start;padding:42px 0 52px}
+.workshop-hero h1{font-size:clamp(3rem,5.3vw,5.1rem);line-height:1.03;max-width:12ch;margin:22px 0 26px}
+.workshop-hero .lead{font-size:20px;line-height:1.5;color:var(--muted)}
+.workshop-hero figure{margin:0;min-width:0}
+.workshop-hero img{width:100%;aspect-ratio:1200/630;object-fit:contain;display:block}
+.workshop-hero figcaption{font-size:11px;margin-top:10px;color:var(--muted)}
+.facts{display:grid;gap:14px;margin:32px 0}
+.facts p{display:grid;gap:2px;margin:0}
+.facts strong{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-2)}
+.registration-note{font-size:14px;line-height:1.5;color:var(--muted)}
+.workshop-body{max-width:930px}
+.workshop-body h2{margin-top:44px}
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.tracks article{padding:26px;background:var(--bg-soft)}
+.tracks h3{margin-top:14px}
+.tracks p{color:var(--muted);margin:0}
+.workshop-body a{color:var(--accent-2);text-decoration:underline}
+@media(max-width:820px){.workshop-hero,.tracks{grid-template-columns:1fr}.workshop-hero{gap:28px}.workshop-hero h1{font-size:clamp(2.7rem,10vw,4.2rem)}}
+</style>

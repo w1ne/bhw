@@ -213,8 +213,8 @@ assert.match(globalCss, /prod-actions/);
 
 
 const hero = await readFile(new URL('../src/components/Hero.astro', import.meta.url), 'utf8');
-assert.match(hero, /luma\.com\/BudapestHardware/);
-assert.match(hero, /Next meetup on Luma/);
+assert.match(hero, /luma\.com\/xxskxame/);
+assert.match(hero, /12 Dec: Robot arm workshop/);
 assert.doesNotMatch(hero, /Join the next meetup/);
 assert.doesNotMatch(hero, /href="\/machines\/"/);
 
