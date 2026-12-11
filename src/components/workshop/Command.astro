@@ -1,0 +1,7 @@
+---
+const { code, label = 'Terminal command' } = Astro.props;
+---
+<div class="workshop-command">
+  <div class="command-label"><span>{label}</span><button type="button" class="copy-command" aria-label={'Copy ' + label}>Copy</button></div>
+  <pre tabindex="0"><code>{code}</code></pre>
+</div>

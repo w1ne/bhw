@@ -2,70 +2,99 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Navigation from '../../components/Navigation.astro';
 import Footer from '../../components/Footer.astro';
-const title = 'Build a Robot Arm: SO-101 Hands-on Workshop';
-const description = 'An SO-101 robotics workshop at PUZL CowOrKing in Budapest, organized by Budapest Hardware Club and Komatachi. 12 December 2026, 13:00–17:00 CET. Free registration is open; places require host approval.';
+import Command from '../../components/workshop/Command.astro';
+import '../../styles/workshop.css';
+const title = 'SO-101 Workshop Guide';
+const description = 'The Budapest Hardware Club × Komatachi SO-101 workshop: agenda, laptop setup and a guided robot-arm exercise.';
+const agenda = [
+  ['13:00–13:15', 'Welcome and robot demo'],
+  ['13:15–13:30', 'Meet the hardware and learn the stop procedure'],
+  ['13:30–15:00', 'Hardware walkthrough and laptop setup'],
+  ['15:00–15:15', 'Break'],
+  ['15:15–16:00', 'Connections and calibration explained'],
+  ['16:00–16:40', 'First movements and a team challenge'],
+  ['16:40–17:00', 'Demos, questions and next builds'],
+];
+const setup = 'conda create -n bhw-so101 python=3.12\nconda activate bhw-so101\nconda install -c conda-forge ffmpeg';
+const linuxCPU = 'python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "torchcodec==0.17.0+cpu"';
+const install = 'python -m pip install "lerobot[core_scripts,feetech]==0.7.1"';
+const checks = 'python check_setup.py\npython -m pip check';
+const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower" --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="./bhw-calibration/leader"';
 ---
 <BaseLayout title={title + ' · Budapest Hardware Club'} description={description}
-  ogTitle={title} ogDescription={description}
+  ogTitle="Build. Connect. Control. — SO-101 Workshop" ogDescription={description}
   image="https://bhw.hu/images/events/komatachi-so101-dec12-cover-dark-lime.png">
   <Navigation />
-  <main class="news-page"><section><div class="wrap">
-    <div class="workshop-hero">
-      <div>
-        <span class="eyebrow"><span class="en">Komatachi × Budapest Hardware Club</span><span class="hu">Komatachi × Budapest Hardware Club</span></span>
-        <h1><span class="en">Build a robot arm.</span><span class="hu">Építs robotkart.</span></h1>
-        <p class="lead"><span class="en">A hands-on SO-101 workshop. Build the mechanism, connect the motors, calibrate the joints and make the robot move.</span><span class="hu">Gyakorlati SO-101 workshop: összeszerelés, motorok bekötése, ízületek kalibrálása és a robotkar vezérlése.</span></p>
-        <div class="facts">
-          <p><strong><span class="en">When</span><span class="hu">Időpont</span></strong><span class="en">Saturday, 12 December 2026</span><span class="hu">2026. december 12., szombat</span></p>
-          <p><strong><span class="en">Schedule</span><span class="hu">Időpont</span></strong><span class="en">13:00–17:00 CET</span><span class="hu">13:00–17:00 CET</span></p>
-          <p><strong><span class="en">Venue</span><span class="hu">Helyszín</span></strong>PUZL CowOrKing, Lajos utca 126–130, 1036 Budapest</p>
-        </div>
-        <div class="btns"><a class="btn primary" href="https://luma.com/xxskxame"><span class="en">Request a free place</span><span class="hu">Ingyenes jelentkezés</span></a></div>
-        <p class="registration-note"><span class="en">8 places · Host approval required · Waitlist available</span><span class="hu">8 hely · Szervezői visszaigazolás szükséges · Várólista elérhető</span></p>
-      </div>
-      <figure><img src="/images/events/komatachi-so101-dec12-cover-dark-lime.png" width="1200" height="630" alt="SO-101 workshop: 12 December 2026, 13:00–17:00 CET at PUZL CowOrKing, Budapest" />
-        <figcaption><span class="en">Workshop artwork. Robot photo: TheRobotStudio, Apache 2.0.</span><span class="hu">Workshopgrafika. Robotfotó: TheRobotStudio, Apache 2.0.</span></figcaption></figure>
+  <main class="workshop-page">
+    <header class="workshop-header"><div class="wrap">
+      <p class="workshop-brand">Komatachi × Budapest Hardware Club</p>
+      <div class="workshop-intro"><div>
+        <p class="eyebrow">SO-101 workshop guide</p>
+        <h1><span class="en">Build. Connect. Control.</span><span class="hu">Építsd meg. Kösd be. Vezéreld.</span></h1>
+        <p class="lead"><span class="en">Follow the workshop, prepare your laptop and take a turn with a real robot arm.</span><span class="hu">Kövesd a workshopot, készítsd elő a laptopodat, és próbáld ki a robotkart.</span></p>
+      </div><figure><img src="/images/events/komatachi-so101-dec12-cover-dark-lime.png" width="1200" height="630" alt="SO-101 robot arm workshop with Komatachi and Budapest Hardware Club" /><figcaption>Robot photo: TheRobotStudio, Apache 2.0.</figcaption></figure></div>
+      <div class="workshop-meta"><div><strong>Saturday, 12 December 2026</strong><span>13:00–17:00 CET</span></div><div><strong>PUZL CowOrKing</strong><span>Lajos utca 126–130, 1036 Budapest</span></div><div><strong>One ready leader + follower set</strong><span>Shared station · small groups take turns</span></div></div>
+      <p class="workshop-welcome">Beginners welcome. Bring your laptop, charger and a data-capable USB cable or adapter. The practical instructions are in English.</p>
+      <nav class="workshop-nav" aria-label="Workshop guide"><a href="#agenda">Agenda</a><a href="#laptop-setup">Laptop setup</a><a href="#robot-exercise">Robot exercise</a><a href="#useful-links">Useful links</a></nav>
+    </div></header>
+    <div class="wrap workshop-content" lang="en">
+      <section id="agenda" class="workshop-section">
+        <h2>The afternoon</h2>
+        <div class="agenda-list">{agenda.map(([time, activity]) => <div class="agenda-row"><time>{time}</time><span>{activity}</span></div>)}</div>
+        <p class="muted">Timings may shift with the group’s progress. While another group uses the robot, prepare your laptop and follow the demonstration.</p>
+      </section>
+      <section id="laptop-setup" class="workshop-section">
+        <h2>Prepare your laptop</h2>
+        <p>Install <a href="https://github.com/conda-forge/miniforge#download" target="_blank" rel="noopener noreferrer">Miniforge</a> for your operating system and processor. Open Miniforge Prompt on Windows, or a terminal on macOS/Linux. Run these lines one at a time:</p>
+        <Command code={setup} label="Create the workshop environment" />
+        <p class="expected"><strong>Expected:</strong> the terminal shows <code>(bhw-so101)</code>, with Python 3.12 and FFmpeg installed. Then open the setup details below.</p>
+        <details>
+          <summary>Platform notes · read before installing LeRobot</summary>
+          <p><strong>Windows x86-64:</strong> use native Windows and Miniforge Prompt. <strong>Apple Silicon:</strong> use the arm64 installer on macOS 14 or newer. <strong>Linux x86-64:</strong> install these CPU packages in the activated environment before LeRobot:</p>
+          <Command code={linuxCPU} label="Linux CPU packages" />
+          <p>On an Intel Mac, Chromebook or a laptop that blocks installation, follow the guide and use the shared station. Windows and macOS instructions follow the official guide; they have not been tested on participants’ laptops.</p>
+        </details>
+        <details>
+          <summary>Install LeRobot and check your environment</summary>
+          <Command code={install} label="Install LeRobot 0.7.1" />
+          <p>Download <a href="/workshops/so101/check_setup.py" download>check_setup.py</a> into your workshop folder. Open that folder in the same terminal, then run:</p>
+          <Command code={checks} label="Check without moving a robot" />
+          <p><strong>Expected:</strong> Python <code>3.12.x</code>, LeRobot <code>0.7.1</code>, successful package checks and <code>No broken requirements found.</code> Zero serial ports is normal before connecting a controller.</p>
+          <p>If a command is missing, run <code>conda activate bhw-so101</code> again. Show the host any remaining error. The Linux CPU environment and checker were verified; the physical station still needs its host check.</p>
+        </details>
+      </section>
+      <section id="robot-exercise" class="workshop-section">
+        <h2>Use the shared robot</h2>
+        <p>The leader is the arm you move by hand. The powered follower copies its motion. Start on the prepared host laptop, then use another laptop only after the host checks its setup.</p>
+        <ol class="exercise-steps">
+          <li><strong>Identify the connections.</strong> Follow each arm’s USB cable to its controller. Keep the existing motor IDs, power supplies and working calibration.</li>
+          <li><strong>Watch one joint.</strong> With the host, move the leader slowly and observe the matching follower joint. Then try the gripper.</li>
+          <li><strong>Move one light object.</strong> Approach, grip, lift, transfer, lower and release between two marked areas. Keep movements small and close to the work surface.</li>
+          <li><strong>Swap roles.</strong> Take turns operating, checking cables and following instructions. Return the arm to its safe resting position before handing over.</li>
+        </ol>
+        <p class="stop-note"><strong>Know the stop:</strong> park the arm before pressing <code>Ctrl+C</code>; stopping can release motor torque. For unexpected movement, use the host-demonstrated physical power cutoff and keep clear.</p>
+        <details>
+          <summary>Commands for a host-approved laptop handover</summary>
+          <p>List ports before and after connecting each controller. Identify two distinct ports and label their roles:</p>
+          <Command code="python -m serial.tools.list_ports -v" label="Find the controller ports" />
+          <p>Ask the host for matching calibration files and IDs for this exact pair. From your workshop folder, place <code>FOLLOWER_ID.json</code> in <code>bhw-calibration/follower/</code> and <code>LEADER_ID.json</code> in <code>bhw-calibration/leader/</code>. Replace the four uppercase placeholders below with those actual IDs and ports.</p>
+          <Command code={teleop} label="Leader–follower control · can move the robot" />
+          <p>Run it from that same folder with the host present. Stop at an unexpected calibration or mismatch prompt. Do not reassign motor IDs or recalibrate the ready set to solve a connection error.</p>
+          <p><strong>Expected:</strong> the follower tracks deliberate leader movements. If no port appears, check the data cable. If a port is busy, close the other serial program. For permission or motor errors, pause for the host.</p>
+        </details>
+      </section>
+      <section id="useful-links" class="workshop-section">
+        <h2>Useful links</h2>
+        <ul class="workshop-links">
+          <li><a href="https://luma.com/xxskxame" target="_blank" rel="noopener noreferrer">Event details and updates</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/installation" target="_blank" rel="noopener noreferrer">LeRobot 0.7.1 installation</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/so101" target="_blank" rel="noopener noreferrer">SO-101 setup and calibration</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">Official teleoperation guide</a></li>
+          <li><a href="https://github.com/TheRobotStudio/SO-ARM100" target="_blank" rel="noopener noreferrer">Hardware and assembly reference</a></li>
+        </ul>
+      </section>
     </div>
-    <div class="workshop-body">
-      <h2><span class="en">What you'll do</span><span class="hu">Mit fogunk csinálni?</span></h2>
-      <div class="tracks">
-        <article>
-          <span class="eyebrow"><span class="en">Assembly and wiring</span><span class="hu">Összeszerelés és bekötés</span></span>
-          <h3><span class="en">Build the arm</span><span class="hu">Építsd meg a robotkart</span></h3>
-          <p><span class="en">Identify the parts, assemble an SO-101 arm and connect the motors. We will work in small groups.</span><span class="hu">Megismerjük az alkatrészeket, összeszereljük az SO-101 robotkart, és bekötjük a motorokat. Kis csoportokban dolgozunk.</span></p>
-        </article>
-        <article>
-          <span class="eyebrow"><span class="en">Calibration and control</span><span class="hu">Kalibrálás és vezérlés</span></span>
-          <h3><span class="en">Make it move</span><span class="hu">Mozgasd meg a robotkart</span></h3>
-          <p><span class="en">Calibrate the servos and try the first controlled movements with open-source LeRobot tools.</span><span class="hu">Kalibráljuk a szervókat, és kipróbáljuk az első vezérelt mozgásokat a nyílt forráskódú LeRobot eszközökkel.</span></p>
-        </article>
-      </div>
-      <h2><span class="en">Who can come?</span><span class="hu">Kiknek szól?</span></h2>
-      <p><span class="en">Makers, students, embedded developers and robotics beginners. No soldering. Bring a laptop if you have one. If you own an SO-101 kit, you can bring it for the guided build.</span><span class="hu">Barkácsolóknak, diákoknak, beágyazott rendszerekkel foglalkozóknak és robotikai kezdőknek. Nincs forrasztás. Ha van laptopod vagy saját SO-101 készleted, hozd magaddal.</span></p>
-      <p><span class="en">Shared workshop hardware stays with the organizers. Participation requests are reviewed before confirmation. If you bring your own SO-101 kit, include its motor and power-supply details when you register.</span><span class="hu">A közös robotok a szervezőknél maradnak. A részvételt a szervezők visszaigazolják. Ha saját SO-101 készletet hozol, jelentkezéskor add meg a motorok és a tápegység adatait.</span></p>
-      <h2><span class="en">Hosts</span><span class="hu">Szervezők</span></h2>
-      <p><a href="https://bhw.hu/">Budapest Hardware Club</a> × <a href="https://komatachi.com/">Komatachi</a>. <span class="en">Venue partner:</span><span class="hu">Helyszínpartner:</span> PUZL CowOrKing.</p>
-    </div>
-  </div></section></main>
+  </main>
   <Footer />
+  <script>import '../../scripts/workshop-copy.js';</script>
 </BaseLayout>
-<style>
-.workshop-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:60px;align-items:start;padding:42px 0 52px}
-.workshop-hero h1{font-size:clamp(3rem,5.3vw,5.1rem);line-height:1.03;max-width:12ch;margin:22px 0 26px}
-.workshop-hero .lead{font-size:20px;line-height:1.5;color:var(--muted)}
-.workshop-hero figure{margin:0;min-width:0}
-.workshop-hero img{width:100%;aspect-ratio:1200/630;object-fit:contain;display:block}
-.workshop-hero figcaption{font-size:11px;margin-top:10px;color:var(--muted)}
-.facts{display:grid;gap:14px;margin:32px 0}
-.facts p{display:grid;gap:2px;margin:0}
-.facts strong{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-2)}
-.registration-note{font-size:14px;line-height:1.5;color:var(--muted)}
-.workshop-body{max-width:930px}
-.workshop-body h2{margin-top:44px}
-.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
-.tracks article{padding:26px;background:var(--bg-soft)}
-.tracks h3{margin-top:14px}
-.tracks p{color:var(--muted);margin:0}
-.workshop-body a{color:var(--accent-2);text-decoration:underline}
-@media(max-width:820px){.workshop-hero,.tracks{grid-template-columns:1fr}.workshop-hero{gap:28px}.workshop-hero h1{font-size:clamp(2.7rem,10vw,4.2rem)}}
-</style>

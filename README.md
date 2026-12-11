@@ -194,6 +194,12 @@ system font stacks; keep these aligned with `src/styles/global.css`.
 
 Meetup #1 photography: Csaba Gábor.
 
+## SO-101 workshop guide
+
+The public guide is `/events/komatachi-so101-dec-2026/`.
+It is a static page with the agenda, laptop setup and guided instructions.
+No login is required.
+
 ## Conversations
 
 `/conversations/` introduces the founder and builder interview series. Episodes:
