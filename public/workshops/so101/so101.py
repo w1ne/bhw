@@ -145,7 +145,7 @@ def need_power(config, *roles):
             continue
         if volts is None:
             stop(f"no motor answers on the {role} ({port}). Check the motor power supply and the cable from the controller board to the first motor.")
-        if volts < 6:
+        if volts < 6 and role == "follower":  # a leader is moved by hand and runs on 5 V
             stop(f"the {role}'s motors only get {volts:.1f} V. Plug in and switch on the motor power supply of this arm; the USB cable alone is not enough.")
 
 
@@ -288,6 +288,11 @@ def calibrate(arguments):
     for role in wanted:
         need_power(config, role)
         say(f"\n--- {role.upper()}: {LOOK[role]} ---")
+        folder, name = calibration(role)
+        saved = folder / f"{name}.json"
+        if saved.exists():  # asked to calibrate: start fresh instead of offering the old file
+            saved.replace(saved.with_suffix(".json.old"))
+            say(f"The previous calibration is kept as {saved.name}.old")
         code = run("lerobot-calibrate", arm(role, config))
         if code:
             say(f"\nThe {role} was not saved.")
