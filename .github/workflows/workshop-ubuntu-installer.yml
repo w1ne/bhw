@@ -1,0 +1,48 @@
+name: SO-101 Ubuntu desktop prerequisite regression
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - public/workshops/so101/install.sh
+      - public/workshops/so101/so101.py
+      - .github/workflows/workshop-ubuntu-installer.yml
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-clean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install as an ordinary user on Ubuntu without Python headers
+        run: |
+          docker run --rm -v "$PWD:/src:ro" ubuntu:24.04 sh -ec '
+            apt-get update
+            apt-get install -y --no-install-recommends ca-certificates curl python3 sudo
+            test ! -f /usr/include/python3.12/Python.h
+            if command -v cc >/dev/null 2>&1; then
+              echo "Regression fixture unexpectedly has a compiler" >&2
+              exit 1
+            fi
+            useradd -m -s /bin/sh workshop
+            printf "workshop ALL=(ALL) NOPASSWD: ALL\n" > /etc/sudoers.d/workshop
+            chmod 0440 /etc/sudoers.d/workshop
+            python3 -m http.server 8765 --bind 127.0.0.1 --directory /src/public/workshops/so101 >/tmp/so101-server.log 2>&1 &
+            for attempt in 1 2 3 4 5; do
+              if curl -fsS http://127.0.0.1:8765/install.sh >/dev/null; then break; fi
+              sleep 1
+            done
+            runuser -u workshop -- env HOME=/home/workshop SO101_BASE=http://127.0.0.1:8765 sh -ec "
+              export PATH=\$HOME/.local/bin:\$PATH
+              curl -LsSf \$SO101_BASE/install.sh | sh
+              so101 check
+              \"\$(uv tool dir)/lerobot/bin/python\" -c \"import evdev; import pathlib, sysconfig; assert (pathlib.Path(sysconfig.get_path(\\\"include\\\")) / \\\"Python.h\\\").is_file()\"
+              so101 _run lerobot-teleoperate --robot.type=so101_follower --teleop.type=so101_leader --help >/dev/null
+            "
+          '
