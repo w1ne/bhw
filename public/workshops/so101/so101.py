@@ -22,6 +22,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 
 LEROBOT = "0.7.1"
 HOME = Path(os.environ.get("SO101_HOME", Path.home() / "so101"))
@@ -218,6 +219,24 @@ def accept_fitted(ports_in_use):
     SerialMotorsBus.__init__, SerialMotorsBus.ping, SerialMotorsBus._scan = init, ping, scan
 
 
+def retry_firmware_reads(bus_class):
+    """Retry only the read-only firmware handshake, never motor writes or motion."""
+    original = bus_class.sync_read
+
+    def sync_read(self, data_name, *args, **kwargs):
+        if data_name.lower() not in ("firmware_major_version", "firmware_minor_version"):
+            return original(self, data_name, *args, **kwargs)
+        for attempt in range(3):
+            try:
+                return original(self, data_name, *args, **kwargs)
+            except ConnectionError as error:
+                if attempt == 2:
+                    raise
+                say(f"Transient firmware read error on {self.port}; retry {attempt + 1}/2: {error}")
+                time.sleep(0.1)
+    bus_class.sync_read = sync_read
+
+
 def official(arguments):
     """Run the official LeRobot program in this Python."""
     program, *rest = arguments
@@ -230,9 +249,16 @@ def official(arguments):
             say("Rerun the Windows workshop installer to repair native dependencies. Do not reset motor IDs.")
         return 78
     if not any(item in ("--help", "-h") for item in rest):
+        from lerobot.motors.motors_bus import SerialMotorsBus
+        retry_firmware_reads(SerialMotorsBus)
         accept_fitted([item.split("=", 1)[1] for item in rest if item.startswith(("--robot.port=", "--teleop.port="))])
     sys.argv = [program, *rest]
-    return command()
+    try:
+        return command()
+    except ConnectionError as error:
+        say(f"BUS ERROR: {error}")
+        say("Stop. Support the arm and switch off motor power before checking cables. Do not change IDs for a communication error.")
+        return 74
 
 
 def takes():
@@ -317,8 +343,11 @@ def calibrate(arguments):
             if code == 78:
                 say("Software failed to load. Run so101 check and rerun the installer. Do not change motor IDs.")
                 return code
-            say("Motors missing? Check the motor power and cables. On a new arm set the IDs first:")
-            say(f"  so101 ids {role}")
+            if code == 74:
+                say(f"Check the {role} power, USB cable and servo connectors with the host. Do not change IDs.")
+                say(f"Then retry only this arm: so101 calibrate {role}")
+                return code
+            say("Read the error above. Check power and cables with the host. Do not change IDs on an assembled arm.")
             say("Same min and max? Move every joint through its range, the gripper too.")
             say(f"Then try again: so101 calibrate {role}")
             return code
