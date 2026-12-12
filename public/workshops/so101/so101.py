@@ -181,7 +181,18 @@ def accept_fitted(ports_in_use):
             return expected
         return found
 
-    SerialMotorsBus.__init__, SerialMotorsBus.ping = init, ping
+    original_scan = SerialMotorsBus._scan
+
+    def scan(self, definition, *args, **kwargs):
+        # Motor setup looks for one motor of the expected model: accept its family here too.
+        found = original_scan(self, definition, *args, **kwargs)
+        if len(self._models) == 1:
+            expected = next(iter(self._models.values()))[0]
+            family = definition.models.values()
+            found = {number: expected if model in family else model for number, model in found.items()}
+        return found
+
+    SerialMotorsBus.__init__, SerialMotorsBus.ping, SerialMotorsBus._scan = init, ping, scan
 
 
 def official(arguments):
