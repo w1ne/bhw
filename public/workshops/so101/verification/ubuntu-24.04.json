@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "guide": "BHW SO-101 / LeRobot 0.7.1",
+  "checked_at_utc": "2026-12-12T01:12:49Z",
+  "scope": "Software-only check. Serial-port metadata is listed, but no port is opened and no robot is operated.",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "python": "3.12.16",
+  "expected": {
+    "python": "3.12.x",
+    "lerobot": "0.7.1"
+  },
+  "versions": {
+    "lerobot": "0.7.1",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "torchcodec": "0.17.0+cpu",
+    "rustypot": "1.16.0",
+    "pyserial": "3.5",
+    "ffmpeg": "ffmpeg version 7.1.1 Copyright (c) 2000-2025 the FFmpeg developers"
+  },
+  "checks": [
+    {
+      "check": "Python",
+      "passed": true,
+      "detail": "3.12.16 (workshop uses Python 3.12.x)"
+    },
+    {
+      "check": "lerobot",
+      "passed": true,
+      "detail": "0.7.1"
+    },
+    {
+      "check": "torch",
+      "passed": true,
+      "detail": "2.15.0+cpu"
+    },
+    {
+      "check": "torchvision",
+      "passed": true,
+      "detail": "0.29.2+cpu"
+    },
+    {
+      "check": "torchcodec",
+      "passed": true,
+      "detail": "0.17.0+cpu"
+    },
+    {
+      "check": "rustypot",
+      "passed": true,
+      "detail": "1.16.0"
+    },
+    {
+      "check": "pyserial",
+      "passed": true,
+      "detail": "3.5"
+    },
+    {
+      "check": "torchvision",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "torchcodec.decoders",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "rustypot",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "lerobot.robots.so_follower",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "lerobot.teleoperators.so_leader",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "Dependency compatibility",
+      "passed": true,
+      "detail": "No broken requirements found."
+    },
+    {
+      "check": "lerobot-info",
+      "passed": true,
+      "detail": "Available"
+    },
+    {
+      "check": "lerobot-calibrate",
+      "passed": true,
+      "detail": "Available"
+    },
+    {
+      "check": "lerobot-teleoperate",
+      "passed": true,
+      "detail": "Available"
+    },
+    {
+      "check": "Follower calibration CLI",
+      "passed": true,
+      "detail": "Help loaded with the required SO-101 options; no hardware tested"
+    },
+    {
+      "check": "Leader calibration CLI",
+      "passed": true,
+      "detail": "Help loaded with the required SO-101 options; no hardware tested"
+    },
+    {
+      "check": "SO-101 teleoperation CLI",
+      "passed": true,
+      "detail": "Help loaded with the required SO-101 options; no hardware tested"
+    },
+    {
+      "check": "FFmpeg",
+      "passed": true,
+      "detail": "ffmpeg version 7.1.1 Copyright (c) 2000-2025 the FFmpeg developers"
+    },
+    {
+      "check": "Serial enumeration",
+      "passed": true,
+      "detail": "4 ports found; zero is normal with no controller connected"
+    }
+  ],
+  "commands_tested": [
+    {
+      "command": [
+        "python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "lerobot-calibrate",
+        "--robot.type=so101_follower",
+        "--help"
+      ],
+      "purpose": "help only; no device connection",
+      "returncode": 0,
+      "missing_options": []
+    },
+    {
+      "command": [
+        "lerobot-calibrate",
+        "--teleop.type=so101_leader",
+        "--help"
+      ],
+      "purpose": "help only; no device connection",
+      "returncode": 0,
+      "missing_options": []
+    },
+    {
+      "command": [
+        "lerobot-teleoperate",
+        "--robot.type=so101_follower",
+        "--teleop.type=so101_leader",
+        "--help"
+      ],
+      "purpose": "help only; no device connection",
+      "returncode": 0,
+      "missing_options": []
+    },
+    {
+      "command": [
+        "ffmpeg",
+        "-version"
+      ],
+      "returncode": 0
+    }
+  ],
+  "ports": [
+    {
+      "port": "/dev/ttyS3",
+      "description": "n/a"
+    },
+    {
+      "port": "/dev/ttyS2",
+      "description": "n/a"
+    },
+    {
+      "port": "/dev/ttyS1",
+      "description": "n/a"
+    },
+    {
+      "port": "/dev/ttyS0",
+      "description": "n/a"
+    }
+  ],
+  "software_check_passed": true,
+  "hardware_tested": false,
+  "hardware_checks_not_performed": [
+    "USB controller connection",
+    "motor communication",
+    "calibration",
+    "teleoperation",
+    "gripper operation"
+  ],
+  "verification_environment": "Native Ubuntu 24.04.5 GitHub-hosted runner (x86_64). Software verification only; no workshop robot was connected or operated.",
+  "provenance": {
+    "repository": "w1ne/bhw",
+    "commit": "415f6efc7513595fa8d3ad7da31c28445b5c107b",
+    "run_id": 48911106454,
+    "run_url": "https://github.com/w1ne/bhw/actions/runs/48911106454",
+    "job_id": 150426402060,
+    "job_url": "https://github.com/w1ne/bhw/actions/runs/48911106454/job/150426402060",
+    "job_conclusion": "success",
+    "runner_image": "ubuntu-24.04",
+    "runner_image_version": "20261129.29.1",
+    "operating_system_version": "Ubuntu 24.04.5",
+    "extracted_from": "GitHub Actions decoded job logs"
+  },
+  "video_decode": {
+    "passed": true,
+    "checked_at_utc": "2026-12-12T01:12:51.4708026Z",
+    "generated_video_frame_count": 5,
+    "decoded_frame_indices": [
+      0
+    ],
+    "first_decoded_frame_shape": [
+      3,
+      64,
+      64
+    ],
+    "explanation": "FFmpeg generated a five-frame 64x64 MPEG-4 video. TorchCodec verified the frame count and decoded the first frame; the test did not explicitly decode all five frames.",
+    "commands": [
+      "ffmpeg -v error -f lavfi -i testsrc2=size=64x64:rate=5 -t 1 -c:v mpeg4 -y smoke.mp4",
+      "python -c \"from torchcodec.decoders import VideoDecoder; d=VideoDecoder('smoke.mp4'); assert len(d)==5; assert tuple(d[0].shape)==(3,64,64); print('VIDEO DECODE PASSED: 5 frames, 64x64')\""
+    ],
+    "log_result": "VIDEO DECODE PASSED: 5 frames, 64x64"
+  }
+}

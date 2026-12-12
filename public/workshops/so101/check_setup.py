@@ -48,7 +48,7 @@ def main():
     except Exception as error:
         add("Dependency compatibility", False, str(error))
 
-    for command in ("lerobot-info", "lerobot-calibrate", "lerobot-teleoperate"):
+    for command in ("lerobot-info", "lerobot-calibrate", "lerobot-teleoperate", "lerobot-record", "lerobot-replay"):
         add(command, bool(shutil.which(command)), "Available" if shutil.which(command) else "Not on this environment's PATH")
 
     # --help exits while parsing arguments, before device construction or
@@ -60,6 +60,10 @@ def main():
          ("so101_leader", "--teleop.port", "--teleop.id", "--teleop.calibration_dir")),
         ("SO-101 teleoperation CLI", "lerobot-teleoperate", ["--robot.type=so101_follower", "--teleop.type=so101_leader", "--help"],
          ("so101_follower", "so101_leader", "--robot.port", "--teleop.port", "--robot.calibration_dir", "--teleop.calibration_dir")),
+        ("SO-101 recording CLI", "lerobot-record", ["--robot.type=so101_follower", "--teleop.type=so101_leader", "--help"],
+         ("--dataset.repo_id", "--dataset.root", "--dataset.single_task", "--dataset.num_episodes", "--dataset.episode_time_s", "--dataset.push_to_hub", "--dataset.no_stamp", "--dataset.video")),
+        ("SO-101 replay CLI", "lerobot-replay", ["--robot.type=so101_follower", "--help"],
+         ("--robot.port", "--robot.calibration_dir", "--dataset.repo_id", "--dataset.root", "--dataset.episode")),
     )
     for name, command, arguments, required_options in help_checks:
         executable = shutil.which(command)
@@ -120,7 +124,7 @@ def main():
         "ports": ports,
         "software_check_passed": passed,
         "hardware_tested": False,
-        "hardware_checks_not_performed": ["USB controller connection", "motor communication", "calibration", "teleoperation", "gripper operation"],
+        "hardware_checks_not_performed": ["USB controller connection", "motor communication", "calibration", "teleoperation", "recording a physical demonstration", "replaying a physical demonstration", "gripper operation"],
     }
     if "--json" in sys.argv:
         print(json.dumps(report, indent=2))
