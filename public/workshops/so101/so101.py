@@ -126,6 +126,29 @@ def arm(role, config):
             f"--{prefix}.id={name}", f"--{prefix}.calibration_dir={folder}"]
 
 
+def need_power(config, *roles):
+    """Stop early when the motors run on USB power only: they answer, but cannot hold torque."""
+    from lerobot.motors import Motor, MotorNormMode
+    from lerobot.motors.motors_bus import SerialMotorsBus
+    for role in roles:
+        port = port_of(role, config)
+        volts = None
+        try:
+            bus = SerialMotorsBus(port, {f"m{i}": Motor(i, "sts3215", MotorNormMode.RANGE_M100_100) for i in range(1, 21)})
+            bus.connect(handshake=False)
+            for i in range(1, 21):
+                if bus.ping(i) is not None:
+                    volts = bus.read("Present_Voltage", f"m{i}", normalize=False) / 10
+                    break
+            bus.disconnect(disable_torque=False)
+        except Exception:
+            continue
+        if volts is None:
+            stop(f"no motor answers on the {role} ({port}). Check the motor power supply and the cable from the controller board to the first motor.")
+        if volts < 6:
+            stop(f"the {role}'s motors only get {volts:.1f} V. Plug in and switch on the motor power supply of this arm; the USB cable alone is not enough.")
+
+
 def need_calibration(*roles):
     for role in roles:
         folder, name = calibration(role)
@@ -263,6 +286,7 @@ def calibrate(arguments):
     say("press Enter, then move each joint slowly through its whole range and press Enter again.")
     say("Never force a joint.")
     for role in wanted:
+        need_power(config, role)
         say(f"\n--- {role.upper()}: {LOOK[role]} ---")
         code = run("lerobot-calibrate", arm(role, config))
         if code:
@@ -288,6 +312,7 @@ def ids(arguments):
 def teleop(_):
     need_calibration(*ROLES)
     config = load()
+    need_power(config, *ROLES)
     say("The follower will move. Keep hands clear. Park the arm, then press Ctrl+C to stop.")
     return run("lerobot-teleoperate", arm("follower", config) + arm("leader", config))
 
@@ -295,6 +320,7 @@ def teleop(_):
 def record(_):
     need_calibration(*ROLES)
     config = load()
+    need_power(config, *ROLES)
     folder, numbers = takes()
     number = (numbers[-1] if numbers else 0) + 1
     say(f"Recording take {number}: 30 seconds. Start and finish in the resting pose.")
@@ -313,6 +339,7 @@ def record(_):
 def replay(arguments):
     need_calibration("follower")
     config = load()
+    need_power(config, "follower")
     folder, numbers = takes()
     if not numbers:
         stop("no recording yet. Run: so101 record")
