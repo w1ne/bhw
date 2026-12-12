@@ -1,0 +1,53 @@
+name: SO-101 Windows native runtime regression
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - public/workshops/so101/install.ps1
+      - public/workshops/so101/so101.py
+      - .github/workflows/workshop-windows-installer.yml
+
+permissions:
+  contents: read
+
+jobs:
+  windows-install:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Parse installer using Windows PowerShell
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/public/workshops/so101/install.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+      - name: Install and verify the checked-out workshop package
+        shell: powershell
+        run: |
+          $server = Start-Process python -ArgumentList @('-m','http.server','8765','--bind','127.0.0.1','--directory','public/workshops/so101') -PassThru
+          try {
+            $env:SO101_BASE = 'http://127.0.0.1:8765'
+            for ($i = 0; $i -lt 20; $i++) {
+              try {
+                Invoke-WebRequest "$env:SO101_BASE/so101.py" -UseBasicParsing | Out-Null
+                break
+              } catch { Start-Sleep -Seconds 1 }
+            }
+            & powershell -NoProfile -ExecutionPolicy Bypass -File public/workshops/so101/install.ps1
+            if ($LASTEXITCODE -ne 0) { throw 'Workshop installer failed' }
+            $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+            so101 check
+            if ($LASTEXITCODE -ne 0) { throw 'Software check failed' }
+            so101 _run lerobot-calibrate --robot.type=so101_follower --help
+            if ($LASTEXITCODE -ne 0) { throw 'Calibration CLI failed' }
+            & powershell -NoProfile -ExecutionPolicy Bypass -File public/workshops/so101/install.ps1
+            if ($LASTEXITCODE -ne 0) { throw 'Installer recovery/rerun failed' }
+          } finally {
+            Stop-Process -Id $server.Id -ErrorAction SilentlyContinue
+          }
