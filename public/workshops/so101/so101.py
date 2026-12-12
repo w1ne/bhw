@@ -254,6 +254,9 @@ def calibrate(arguments):
         say(f"\n--- {role.upper()}: {LOOK[role]} ---")
         code = run("lerobot-calibrate", arm(role, config))
         if code:
+            say(f"\nThe {role} was not saved. Every joint must be moved, the gripper too:")
+            say("open and close it fully before the last Enter.")
+            say(f"Try again with: so101 calibrate {role}")
             return code
     return 0
 
