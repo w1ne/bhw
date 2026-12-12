@@ -5,15 +5,14 @@ import Footer from '../../components/Footer.astro';
 import Command from '../../components/workshop/Command.astro';
 import '../../styles/workshop.css';
 const title = 'SO-101 Workshop Guide';
-const description = 'Prepare your laptop, connect a shared SO-101 robot pair, put a block in a box and inspect the movement data. Installation commands and a software check are included.';
+const description = 'Teleoperate an SO-101 arm, record your own movement on your laptop, then replay it on the robot. Follow the official LeRobot workflow.';
 const agenda = [
-  ['13:00–13:20', 'Watch the robot copy a hand movement', 'Andrii moves the control arm. See the second arm follow, open its gripper and place a block in a box. Learn how to stop it.'],
+  ['13:00–13:20', 'Watch the complete exercise', 'Andrii controls the arm, records a short movement, then replays it. See the result and learn how to stop the robot.'],
   ['13:20–14:00', 'Check your laptop and the connections', 'Run the software check below. Identify the two USB controllers and see how the host connects a laptop using the pair’s saved calibration.'],
-  ['14:00–15:00', 'Take your first robot turn', 'Work in pairs. One person controls the arm; the other watches the moving robot. Pick up the block, put it in the box, then swap.'],
+  ['14:00–15:00', 'Teleoperate and record', 'Pairs take turns at the station. Control the follower with the leader, then record your own movement on your laptop.'],
   ['15:00–15:15', 'Break', ''],
-  ['15:15–15:35', 'Find the grip and release on your laptop', 'Open the linked recording. Find when the robot grips the block and when it releases it. Write down both times.'],
-  ['15:35–16:40', 'Connect prepared laptops and repeat the task', 'Pairs take turns connecting a prepared laptop with the host. Confirm both USB ports, load the saved calibration and repeat the block-in-box task.'],
-  ['16:40–17:00', 'Connect the exercise to robot learning', 'Compare your hand-controlled movements with the recording. The host explains how examples are used to train a model, then answers questions.'],
+  ['15:15–16:40', 'Replay your recording', 'Reset the starting position and play back your saved movement. The follower repeats it. Record another take if you want to improve the movement.'],
+  ['16:40–17:00', 'Show the result and ask questions', 'Explain how you started control, saved the movement and replayed it. Keep the recording on your laptop.'],
 ];
 const setup = 'conda create -y -n bhw-so101 -c conda-forge python=3.12 pip ffmpeg=7.1.1\nconda activate bhw-so101';
 const cpu = 'python -m pip install torch==2.15.0 torchvision==0.29.2 torchcodec==0.17.0 --index-url https://download.pytorch.org/whl/cpu';
@@ -22,9 +21,11 @@ const install = 'python -m pip install "lerobot[core_scripts,feetech]==0.7.1"';
 const windowsCheck = 'python "%USERPROFILE%\\Downloads\\check_setup.py"';
 const unixCheck = 'python ~/Downloads/check_setup.py';
 const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower" --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="./bhw-calibration/leader"';
+const record = 'lerobot-record --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower" --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="./bhw-calibration/leader" --dataset.repo_id=local/bhw-demo-01 --dataset.root="./recordings/bhw-demo-01" --dataset.single_task="Move the arm and return to the starting pose" --dataset.num_episodes=1 --dataset.episode_time_s=30 --dataset.reset_time_s=0 --dataset.fps=30 --dataset.video=false --dataset.push_to_hub=false --dataset.no_stamp=true --play_sounds=false';
+const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower" --dataset.repo_id=local/bhw-demo-01 --dataset.root="./recordings/bhw-demo-01" --dataset.episode=0 --play_sounds=false';
 ---
 <BaseLayout title={title + ' · Budapest Hardware Club'} description={description}
-  ogTitle="Make a robot pick up a block — SO-101 Workshop" ogDescription={description}
+  ogTitle="Control. Record. Replay. — SO-101 Workshop" ogDescription={description}
   image="https://bhw.hu/images/events/komatachi-so101-dec12-cover-dark-lime.png">
   <Navigation />
   <main class="workshop-page">
@@ -32,17 +33,17 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
       <p class="workshop-brand">Komatachi × Budapest Hardware Club</p>
       <div class="workshop-intro workshop-intro-clear">
         <p class="eyebrow">SO-101 hands-on workshop</p>
-        <h1><span class="en">Make a robot pick up a block.</span><span class="hu">Vegyél fel egy kockát robotkarral.</span></h1>
-        <p class="lead"><span class="en">Move one arm by hand. A second, powered arm copies your movements. Your task: pick up a light block and put it in a box.</span><span class="hu">Az egyik kart kézzel mozgatod. A másik, motoros kar követi a mozgásodat. A feladat: vegyél fel egy könnyű kockát, és tedd egy dobozba.</span></p>
+        <h1><span class="en">Control. Record. Replay.</span><span class="hu">Irányítsd. Rögzítsd. Játszd vissza.</span></h1>
+        <p class="lead"><span class="en">Control the robot arm with the leader. Record your own movement on your laptop. Then replay it and watch the robot repeat the movement.</span><span class="hu">Irányítsd a robotkart a vezető karral. Rögzítsd a saját mozdulatsorodat a laptopodon, majd játszd vissza: a robot megismétli.</span></p>
       </div>
       <div class="workshop-meta"><div><strong>Saturday, 12 December 2026</strong><span>13:00–17:00 CET</span></div><div><strong>PUZL CowOrKing</strong><span>Lajos utca 126–130, 1036 Budapest</span></div><div><strong>One shared robot station</strong><span>Two arms: one for your hand, one that follows</span></div></div>
       <p class="workshop-welcome">Bring your laptop, charger and a USB adapter if needed. Install the workshop software below before you arrive. One laptop controls the shared robot pair at a time.</p>
-      <nav class="workshop-nav" aria-label="Workshop guide"><a href="#laptop-setup">Prepare your laptop</a><a href="#agenda">Agenda</a><a href="#robot-exercise">Your robot turn</a><a href="#laptop-practice">Your laptop task</a></nav>
+      <nav class="workshop-nav" aria-label="Workshop guide"><a href="#laptop-setup">Install</a><a href="#agenda">Agenda</a><a href="#robot-exercise">1. Control</a><a href="#laptop-practice">2. Record</a><a href="#replay">3. Replay</a></nav>
     </div></header>
     <div class="wrap workshop-content" lang="en">
       <section id="laptop-setup" class="workshop-section">
         <h2>Before you arrive: prepare your laptop</h2>
-        <p><strong>Install Miniforge, then LeRobot using the commands for your laptop.</strong> Miniforge creates a separate Python environment. The commands add Python 3.12, FFmpeg and LeRobot 0.7.1 with the SO-101 motor tools. No paid account or NVIDIA GPU is required for this exercise.</p>
+        <p><strong>Install Miniforge, then LeRobot using the commands for your laptop.</strong> Miniforge creates a separate Python environment. The commands add Python 3.12, FFmpeg and LeRobot 0.7.1 with the SO-101 motor tools. This exercise records joint movements locally; it needs no camera, account or NVIDIA GPU.</p>
         <h3>1. Choose your laptop and install</h3>
         <p>Use an internet connection and a laptop that allows software installation. Run the lines in order. If a line fails, stop and keep the error.</p>
         <details name="platform-setup">
@@ -65,7 +66,7 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
           <p>Accept the licence, keep the default installation folder and answer <strong>yes</strong> when asked to initialize Conda. Close and reopen the terminal, then run:</p>
           <Command code={[setup, 'conda install -y -c conda-forge evdev', cpu, install].join('\n')} label="Linux · Terminal" />
         </details>
-        <p class="muted">Intel Mac, Chromebook, Windows ARM or installation blocked? Bring the laptop for the browser exercise and use a prepared laptop with your partner at the robot station.</p>
+        <p class="muted">Intel Mac, Chromebook, Windows ARM or installation blocked? Use a prepared laptop with your partner at the robot station.</p>
         <h3>2. Run the software check</h3>
         <p>Click <a href="/workshops/so101/check_setup.py" download="check_setup.py">Download check_setup.py</a> and save it with that name in your <strong>Downloads</strong> folder. In the same terminal used for installation, run the line for your system. The check does not move a robot.</p>
         <Command code={windowsCheck} label="Windows · run the downloaded check" />
@@ -83,32 +84,43 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
       </section>
       <section id="agenda" class="workshop-section">
         <h2>What happens during the afternoon</h2>
-        <p><strong>Watch the host do it, try it yourself, then explain what happened.</strong> Everyone takes a turn at the shared pair. While waiting, watch the current attempt or start the laptop task below.</p>
+        <p><strong>Watch one complete demonstration, then do the same three steps with your partner.</strong> One laptop controls the shared pair at a time. While waiting, prepare your commands and watch the current team.</p>
         <div class="agenda-list">{agenda.map(([time, activity, action]) => <div class="agenda-row"><time>{time}</time><div><strong>{activity}</strong>{action && <p>{action}</p>}</div></div>)}</div>
       </section>
       <section id="robot-exercise" class="workshop-section">
-        <h2>When it is your turn</h2>
-        <p>The host calls up one pair of participants. Allow about four minutes per pair and swap halfway through. The host stays at the station.</p>
+        <h2>1. Control the arm</h2>
+        <p>Connect your laptop with the host using the <a href="#connect-your-laptop">station setup below</a>. Run LeRobot, then move the leader arm by hand. The powered follower copies you.</p>
         <ol class="exercise-steps">
-          <li><strong>Move one joint.</strong> Gently move the hand-controlled arm, called the leader. Watch the same joint move on the powered arm, called the follower.</li>
-          <li><strong>Pick up the block.</strong> Open the gripper, lower it around the block and close it. Lift the block just above the table.</li>
-          <li><strong>Put it in the box.</strong> Move above the box, lower the block and open the gripper.</li>
-          <li><strong>Park and swap.</strong> Return the arm to the resting position shown by the host. Let your partner repeat the task.</li>
+          <li>Start with one small, slow movement. Open and close the gripper.</li>
+          <li>Practice a short action: move sideways and return, or pick up a light block and put it in a box.</li>
+          <li>Return both arms to the starting pose shown by the host. Press <code>Ctrl+C</code> to stop this command before recording.</li>
         </ol>
-        <p class="expected"><strong>You have completed the task when:</strong> the block is inside the box and the arm is back at rest.</p>
+        <details><summary>Command: start teleoperation</summary><p>Replace the ports and IDs with the values checked by the host. Run every workshop command from the same workshop folder.</p><Command code={teleop} label="1. Teleoperate · moves the robot" /></details>
+        <p class="expected"><strong>Result:</strong> you can control the follower from the leader through your laptop.</p>
         <p class="stop-note"><strong>Before moving:</strong> the host shows the physical power cutoff. Keep hands away from the powered arm. Stop and call the host if movement is unexpected.</p>
       </section>
       <section id="laptop-practice" class="workshop-section">
-        <h2>On your laptop: find two moments</h2>
-        <p>Open the existing LeRobot example below. It shows a recorded robot moving a block into a box, with camera video and movement graphs.</p>
-        <p><a class="btn primary" href="https://huggingface.co/spaces/lerobot/visualize_dataset?path=/lerobot/svla_so101_pickplace/episode_0" target="_blank" rel="noopener noreferrer">Open the recording</a></p>
+        <h2>2. Record your own movement</h2>
+        <p>Your laptop now saves the movement you demonstrate. Start and finish in the same resting pose so playback can begin from that pose.</p>
         <ol class="exercise-steps">
-          <li>Play episode 0. Pause when the gripper closes around the block. Note the time.</li>
-          <li>Find when the gripper releases the block into the box. Note that time too.</li>
-          <li>Look at the <code>gripper.pos</code> graph below the video. Find the changes at those two times.</li>
+          <li>Run the recording command. Wait for the message that recording has started.</li>
+          <li>Move the leader to perform your practiced action. Return to the starting pose.</li>
+          <li>The take ends after 30 seconds. To finish sooner, keep the terminal focused and press <code>n</code> or the right arrow. Wait for saving to finish.</li>
         </ol>
-        <p class="expected"><strong>Your result:</strong> two timestamps and an explanation of how the gripper movement appears in the data. Compare your answer with a partner.</p>
-        <p>At the end, we use this example to explain robot learning: recordings provide examples of what the robot sees and which movement follows. Training is a next step after this session.</p>
+        <details><summary>Command: record one take</summary><p>Use the same ports, IDs and calibration as in step 1. This saves one take locally and disables uploading.</p><Command code={record} label="2. Record your demonstration · moves the robot" /></details>
+        <p class="expected"><strong>Result:</strong> your movement is saved as episode <code>0</code> in <code>recordings/bhw-demo-01</code> on your laptop.</p>
+        <p>For a fresh take later, change <code>bhw-demo-01</code> to <code>bhw-demo-02</code> everywhere in both the record and replay commands. Keep the first recording.</p>
+      </section>
+      <section id="replay" class="workshop-section">
+        <h2>3. Make the arm repeat it</h2>
+        <ol class="exercise-steps">
+          <li>Put the block and box back in their recorded starting positions. Check with the host that the follower is near the recording’s starting pose. If needed, use step 1 to return it, then stop teleoperation.</li>
+          <li>Clear the movement area and run the replay command.</li>
+          <li>Leave the leader alone. Watch the follower repeat your saved movement once.</li>
+        </ol>
+        <details><summary>Command: replay your recording</summary><p>This reads episode 0 from your laptop. It uses the same follower and calibration as the recording.</p><Command code={replay} label="3. Replay the saved movement · moves the robot" /><p><code>Ctrl+C</code> interrupts playback. Keep the physical power cutoff accessible; disconnecting can release motor torque.</p></details>
+        <p class="expected"><strong>Success:</strong> the follower repeats the action you demonstrated, while you leave the leader untouched.</p>
+        <p>Playback repeats saved joint commands. Keep the robot calibration and object positions the same. The first target is sent immediately, so the starting-pose check matters.</p>
       </section>
       <section id="connect-your-laptop" class="workshop-section">
         <h2>At the station: connect your laptop</h2>
@@ -117,27 +129,28 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
           <summary>Commands for a host-approved laptop handover</summary>
           <p>List ports before and after connecting each controller. Identify two distinct ports and label their roles:</p>
           <Command code="python -m serial.tools.list_ports -v" label="Find the controller ports" />
-          <p>Ask the host for matching calibration files and IDs for this exact pair. From your workshop folder, place <code>FOLLOWER_ID.json</code> in <code>bhw-calibration/follower/</code> and <code>LEADER_ID.json</code> in <code>bhw-calibration/leader/</code>. Replace the four uppercase placeholders below with those actual IDs and ports.</p>
-          <Command code={teleop} label="Leader–follower control · can move the robot" />
+          <p>Create a workshop folder in your terminal:</p>
+          <Command code={'mkdir bhw-workshop\ncd bhw-workshop\nconda activate bhw-so101'} label="Create the workshop folder" />
+          <p>Copy the host’s <code>bhw-calibration</code> folder into it. This contains the matching calibration JSON files in <code>follower/</code> and <code>leader/</code>. In the three commands above, replace <code>FOLLOWER_PORT</code>, <code>FOLLOWER_ID</code>, <code>LEADER_PORT</code> and <code>LEADER_ID</code> with the host-checked values. Each ID must match its calibration filename, without <code>.json</code>.</p>
           <p>Run it from that same folder with the host present. Stop at an unexpected calibration or mismatch prompt. Do not reassign motor IDs or recalibrate the ready set to solve a connection error.</p>
-          <p><strong>Connection check:</strong> make one small, slow leader movement with the host. The follower must move in the expected direction. Then do the block-in-box task. If no port appears, check the data cable and controller driver. For a busy port, close the other serial program. For permission or motor errors, pause for the host.</p>
+          <p>If no port appears, check the data cable and controller driver. For a busy port, close the other serial program. For permission or motor errors, pause for the host.</p>
         </details>
         <details>
           <summary>For the host: before participants arrive</summary>
-          <p>Clamp both bases. Place a light block and a box on the table. Check the supplies and accessible power cutoff, then complete the task on the working laptop. Keep its software, motor IDs and calibration unchanged. Before the first participant handover, test the pinned participant environment with the actual pair.</p>
-          <p>Prepare the two matching calibration JSON files, their IDs, the controller model/driver information and the USB data cables. Record each new laptop’s ports; they can differ from the host’s. Open the example recording on the main screen.</p>
+          <p>Clamp both bases and mark a starting pose. Check the supplies and accessible power cutoff. Complete the full cycle on the ready pair: teleoperate, record a short movement, then replay it. Keep the known working software, motor IDs and calibration unchanged.</p>
+          <p>Before the first participant handover, test the pinned participant environment with the actual pair. Prepare the two matching calibration JSON files, their IDs, the controller model/driver information and both USB data cables. Record each new laptop’s ports; they can differ from the host’s.</p>
           <p>Show the stop before each new operator starts. For a normal software stop, park the arm before pressing <code>Ctrl+C</code>; stopping can release motor torque.</p>
         </details>
       </section>
       <section id="useful-links" class="workshop-section">
         <h2>The lessons we use</h2>
-        <p>Adapted from Hugging Face’s LeRobot material for our shared robot station.</p>
+        <p>We use the teleoperate, record and replay sections of Hugging Face’s official LeRobot tutorial. The commands above keep recordings on the participant’s laptop.</p>
         <ul class="workshop-links">
           <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/installation" target="_blank" rel="noopener noreferrer">Official LeRobot installation guide</a></li>
           <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/so101" target="_blank" rel="noopener noreferrer">SO-101 connections and calibration</a></li>
-          <li><a href="https://huggingface.co/docs/lerobot/using_dataset_tools" target="_blank" rel="noopener noreferrer">How to read the recorded movements</a></li>
-          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">Recording demonstrations and training a model</a></li>
-          <li><a href="https://github.com/StevenZhoooooooooooooou/so101-assembly-guide" target="_blank" rel="noopener noreferrer">Johns Hopkins SO-101 assembly guide</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots#teleoperate" target="_blank" rel="noopener noreferrer">Official tutorial: teleoperate</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots#record-a-dataset" target="_blank" rel="noopener noreferrer">Official tutorial: record a demonstration</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots#replay-an-episode" target="_blank" rel="noopener noreferrer">Official tutorial: replay your recording</a></li>
         </ul>
       </section>
     </div>
