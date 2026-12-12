@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "guide": "BHW SO-101 / LeRobot 0.7.1",
+  "checked_at_utc": "2026-12-12T01:11:14Z",
+  "scope": "Software-only check. Serial-port metadata is listed, but no port is opened and no robot is operated.",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "python": "3.12.16",
+  "expected": {
+    "python": "3.12.x",
+    "lerobot": "0.7.1"
+  },
+  "versions": {
+    "lerobot": "0.7.1",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "torchcodec": "0.17.0+cpu",
+    "rustypot": "1.16.0",
+    "pyserial": "3.5",
+    "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "checks": [
+    {
+      "check": "Python",
+      "passed": true,
+      "detail": "3.12.16 (workshop uses Python 3.12.x)"
+    },
+    {
+      "check": "lerobot",
+      "passed": true,
+      "detail": "0.7.1"
+    },
+    {
+      "check": "torch",
+      "passed": true,
+      "detail": "2.15.0+cpu"
+    },
+    {
+      "check": "torchvision",
+      "passed": true,
+      "detail": "0.29.2+cpu"
+    },
+    {
+      "check": "torchcodec",
+      "passed": true,
+      "detail": "0.17.0+cpu"
+    },
+    {
+      "check": "rustypot",
+      "passed": true,
+      "detail": "1.16.0"
+    },
+    {
+      "check": "pyserial",
+      "passed": true,
+      "detail": "3.5"
+    },
+    {
+      "check": "torchvision",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "torchcodec.decoders",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "rustypot",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "lerobot.robots.so_follower",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "lerobot.teleoperators.so_leader",
+      "passed": true,
+      "detail": "Import succeeded; no device opened"
+    },
+    {
+      "check": "Dependency compatibility",
+      "passed": true,
+      "detail": "No broken requirements found."
+    },
+    {
+      "check": "lerobot-info",
+      "passed": true,
+      "detail": "Available"
+    },
+    {
+      "check": "lerobot-calibrate",
+      "passed": true,
+      "detail": "Available"
+    },
+    {
+      "check": "lerobot-teleoperate",
+      "passed": true,
+      "detail": "Available"
+    },
+    {
+      "check": "Follower calibration CLI",
+      "passed": true,
+      "detail": "Help loaded with the required SO-101 options; no hardware tested"
+    },
+    {
+      "check": "Leader calibration CLI",
+      "passed": true,
+      "detail": "Help loaded with the required SO-101 options; no hardware tested"
+    },
+    {
+      "check": "SO-101 teleoperation CLI",
+      "passed": true,
+      "detail": "Help loaded with the required SO-101 options; no hardware tested"
+    },
+    {
+      "check": "FFmpeg",
+      "passed": true,
+      "detail": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+    },
+    {
+      "check": "Serial enumeration",
+      "passed": true,
+      "detail": "0 ports found; zero is normal with no controller connected"
+    }
+  ],
+  "commands_tested": [
+    {
+      "command": [
+        "python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "lerobot-calibrate",
+        "--robot.type=so101_follower",
+        "--help"
+      ],
+      "purpose": "help only; no device connection",
+      "returncode": 0,
+      "missing_options": []
+    },
+    {
+      "command": [
+        "lerobot-calibrate",
+        "--teleop.type=so101_leader",
+        "--help"
+      ],
+      "purpose": "help only; no device connection",
+      "returncode": 0,
+      "missing_options": []
+    },
+    {
+      "command": [
+        "lerobot-teleoperate",
+        "--robot.type=so101_follower",
+        "--teleop.type=so101_leader",
+        "--help"
+      ],
+      "purpose": "help only; no device connection",
+      "returncode": 0,
+      "missing_options": []
+    },
+    {
+      "command": [
+        "ffmpeg",
+        "-version"
+      ],
+      "returncode": 0
+    }
+  ],
+  "ports": [],
+  "software_check_passed": true,
+  "hardware_tested": false,
+  "hardware_checks_not_performed": [
+    "USB controller connection",
+    "motor communication",
+    "calibration",
+    "teleoperation",
+    "gripper operation"
+  ],
+  "verification_environment": "Isolated Linux x86_64 CPU software environment. This is not a test of the workshop laptop or physical robot.",
+  "checker_sha256": "1b3f36d5fd31194e3207dd655e02216a3528c1348cfb31c4c37cde64c000e92c"
+}
