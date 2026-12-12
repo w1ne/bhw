@@ -47,10 +47,11 @@ const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWE
     <div class="wrap workshop-content" lang="en">
       <section id="laptop-setup" class="workshop-section">
         <h2>Before you arrive: prepare your laptop</h2>
-        <p><strong>Open a terminal, paste one line, press Enter.</strong> It installs Python 3.12 and LeRobot 0.7.1 in their own folder and adds the short <code>so101</code> command. Linux may ask for your administrator password to install build prerequisites. About 2 GB and a few minutes. No camera, account or NVIDIA GPU needed.</p>
+        <p><strong>Open a terminal, paste one line, press Enter.</strong> It installs Python 3.12 and LeRobot 0.7.1 in their own folder and adds the short <code>so101</code> command. Linux may ask for your administrator password to install build prerequisites. Windows may ask for administrator permission to repair the Microsoft Visual C++ runtime. About 2 GB and a few minutes. No camera, account or NVIDIA GPU needed.</p>
         <h3>1. Install</h3>
         <p><strong>Windows:</strong> press Start, type <strong>PowerShell</strong>, open it, paste:</p>
         <Command code={installWindows} label="Windows · PowerShell" />
+        <p class="muted"><strong>Windows DLL error (WinError 126):</strong> rerun this same installer. It reuses LeRobot, tests PyTorch and repairs the Microsoft Visual C++ runtime if needed. Accept the Windows permission prompt. Run <code>so101 check</code> before calibration. Do not change motor IDs for a DLL error.</p>
         <p><strong>Mac or Linux:</strong> open <strong>Terminal</strong>, paste:</p>
         <Command code={installUnix} label="Mac or Linux · Terminal" />
         <p class="muted"><strong>Ubuntu:</strong> if you already saw an <code>evdev</code> or <code>Python.h</code> error, rerun the same installer. It now uses its own Python 3.12 and checks Linux build prerequisites. Do not install <code>pynput</code> separately.</p>
