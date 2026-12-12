@@ -141,25 +141,52 @@ def run(program, arguments):
         return 130
 
 
-def official(arguments):
-    """Run the official LeRobot program in this Python, accepting the motors that are fitted.
+def accept_fitted(ports_in_use):
+    """Let LeRobot work with the motors that are actually fitted.
 
-    LeRobot expects six STS3215 motors. Some SO-101 arms have another motor of the same
-    Feetech family in one joint (for example an STS3250). It has the same registers and
-    resolution, so it is accepted instead of refused.
+    LeRobot expects six STS3215 motors with the IDs 1 to 6. Some SO-101 arms have
+    another motor of the same Feetech family in one joint (for example an STS3250),
+    or carry other IDs (for example 7 to 12 on the second arm of a pair). Same family
+    means same registers and resolution, and the IDs keep the joint order, so both
+    are accepted here instead of refused. Nothing is written to the motors.
     """
+    from lerobot.motors import Motor, MotorNormMode
     from lerobot.motors.motors_bus import SerialMotorsBus
-    original = SerialMotorsBus.ping
+    original_ping, original_init = SerialMotorsBus.ping, SerialMotorsBus.__init__
+
+    fitted = {}
+    for port in ports_in_use:
+        probe = SerialMotorsBus(port, {f"m{i}": Motor(i, "sts3215", MotorNormMode.RANGE_M100_100) for i in range(1, 21)})
+        try:
+            probe.connect(handshake=False)
+            found = [i for i in range(1, 21) if original_ping(probe, i) is not None]
+            probe.disconnect(disable_torque=False)
+        except Exception:
+            continue
+        if len(found) == 6 and found != [1, 2, 3, 4, 5, 6]:
+            fitted[port] = found
+            say(f"Note: the motors on {port} have the IDs {found[0]} to {found[-1]}; using them in joint order.")
+
+    def init(self, port, motors, calibration=None):
+        if port in fitted and len(motors) == 6:
+            for motor, number in zip(sorted(motors.values(), key=lambda item: item.id), fitted[port]):
+                motor.id = number
+        original_init(self, port, motors, calibration)
 
     def ping(self, motor, *args, **kwargs):
-        found = original(self, motor, *args, **kwargs)
+        found = original_ping(self, motor, *args, **kwargs)
         expected = self._model_number(self._get_motor_model(motor))
         if found is not None and found != expected and found in self._definition(motor).models.values():
             return expected
         return found
 
-    SerialMotorsBus.ping = ping
+    SerialMotorsBus.__init__, SerialMotorsBus.ping = init, ping
+
+
+def official(arguments):
+    """Run the official LeRobot program in this Python."""
     program, *rest = arguments
+    accept_fitted([item.split("=", 1)[1] for item in rest if item.startswith(("--robot.port=", "--teleop.port="))])
     entry = next(item for item in importlib.metadata.entry_points(group="console_scripts") if item.name == program)
     sys.argv = [program, *rest]
     return entry.load()()
