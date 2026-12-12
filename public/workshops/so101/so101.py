@@ -221,10 +221,18 @@ def accept_fitted(ports_in_use):
 def official(arguments):
     """Run the official LeRobot program in this Python."""
     program, *rest = arguments
-    accept_fitted([item.split("=", 1)[1] for item in rest if item.startswith(("--robot.port=", "--teleop.port="))])
     entry = next(item for item in importlib.metadata.entry_points(group="console_scripts") if item.name == program)
+    try:
+        command = entry.load()
+    except (ImportError, OSError) as error:
+        say(f"SOFTWARE ERROR: {error}")
+        if os.name == "nt":
+            say("Rerun the Windows workshop installer to repair native dependencies. Do not reset motor IDs.")
+        return 78
+    if not any(item in ("--help", "-h") for item in rest):
+        accept_fitted([item.split("=", 1)[1] for item in rest if item.startswith(("--robot.port=", "--teleop.port="))])
     sys.argv = [program, *rest]
-    return entry.load()()
+    return command()
 
 
 def takes():
@@ -248,15 +256,25 @@ def check(_):
         line("LeRobot", version == LEROBOT, version)
     except importlib.metadata.PackageNotFoundError:
         line("LeRobot", False, "not installed")
-    for module in ("lerobot.robots.so_follower", "lerobot.teleoperators.so_leader", "lerobot.datasets"):
+    for module in ("torch", "lerobot.robots.so_follower", "lerobot.teleoperators.so_leader", "lerobot.datasets"):
         try:
-            importlib.import_module(module)
+            loaded = importlib.import_module(module)
+            if module == "torch":
+                assert loaded.ones(1).item() == 1
             line(module, True, "loads")
         except Exception as error:
             line(module, False, f"{type(error).__name__}: {error}")
     here = str(Path(sys.executable).parent)
     for program in ("lerobot-calibrate", "lerobot-teleoperate", "lerobot-record", "lerobot-replay"):
-        line(program, bool(shutil.which(program, path=here) or shutil.which(program)), "installed")
+        installed = bool(shutil.which(program, path=here) or shutil.which(program))
+        line(program, installed, "installed" if installed else "missing")
+        if installed:
+            try:
+                entry = next(item for item in importlib.metadata.entry_points(group="console_scripts") if item.name == program)
+                entry.load()
+                line(f"{program} imports", True, "loads without connecting")
+            except Exception as error:
+                line(f"{program} imports", False, f"{type(error).__name__}: {error}")
     try:
         found = ports()
         line("USB controllers", True, ", ".join(found) if found else "none connected (normal before the workshop)")
@@ -296,6 +314,9 @@ def calibrate(arguments):
         code = run("lerobot-calibrate", arm(role, config))
         if code:
             say(f"\nThe {role} was not saved.")
+            if code == 78:
+                say("Software failed to load. Run so101 check and rerun the installer. Do not change motor IDs.")
+                return code
             say("Motors missing? Check the motor power and cables. On a new arm set the IDs first:")
             say(f"  so101 ids {role}")
             say("Same min and max? Move every joint through its range, the gripper too.")
