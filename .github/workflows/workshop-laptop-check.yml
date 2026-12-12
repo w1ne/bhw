@@ -72,3 +72,37 @@ jobs:
           conda activate bhw-so101
           python -m pip freeze
           conda list
+
+  one-line:
+    name: ${{ matrix.os }} one-line install
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    steps:
+      - name: Install with the published line (macOS and Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: curl -LsSf https://bhw.hu/workshops/so101/install.sh | sh
+      - name: Install with the published line (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: powershell -ExecutionPolicy ByPass -c "irm https://bhw.hu/workshops/so101/install.ps1 | iex"
+      - name: Run so101 from a new shell (macOS and Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          so101 check
+          so101 _run lerobot-teleoperate --robot.type=so101_follower --teleop.type=so101_leader --help > /dev/null
+      - name: Run so101 from a new shell (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          so101 check
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          so101 _run lerobot-teleoperate --robot.type=so101_follower --teleop.type=so101_leader --help > $null
+          if ($LASTEXITCODE -ne 0) { exit 1 }
