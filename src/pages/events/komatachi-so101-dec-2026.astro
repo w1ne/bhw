@@ -8,12 +8,12 @@ const title = 'SO-101 Workshop Guide';
 const description = 'The Budapest Hardware Club × Komatachi SO-101 workshop: agenda, laptop setup and a guided robot-arm exercise.';
 const agenda = [
   ['13:00–13:15', 'Welcome and robot demo'],
-  ['13:15–13:30', 'Meet the hardware and learn the stop procedure'],
-  ['13:30–15:00', 'Hardware walkthrough and laptop setup'],
+  ['13:15–14:00', 'Hardware, calibration and laptop setup'],
+  ['14:00–15:00', 'Teleoperation in rotating groups'],
   ['15:00–15:15', 'Break'],
-  ['15:15–16:00', 'Connections and calibration explained'],
-  ['16:00–16:40', 'First movements and a team challenge'],
-  ['16:40–17:00', 'Demos, questions and next builds'],
+  ['15:15–16:00', 'Review a recorded demonstration on your laptop'],
+  ['16:00–16:40', 'Robot practice and demonstration review'],
+  ['16:40–17:00', 'How training works and questions'],
 ];
 const setup = 'conda create -n bhw-so101 python=3.12\nconda activate bhw-so101\nconda install -c conda-forge ffmpeg';
 const linuxCPU = 'python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "torchcodec==0.17.0+cpu"';
@@ -35,7 +35,8 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
       </div><figure><img src="/images/events/komatachi-so101-dec12-cover-dark-lime.png" width="1200" height="630" alt="SO-101 robot arm workshop with Komatachi and Budapest Hardware Club" /><figcaption>Robot photo: TheRobotStudio, Apache 2.0.</figcaption></figure></div>
       <div class="workshop-meta"><div><strong>Saturday, 12 December 2026</strong><span>13:00–17:00 CET</span></div><div><strong>PUZL CowOrKing</strong><span>Lajos utca 126–130, 1036 Budapest</span></div><div><strong>One ready leader + follower set</strong><span>Shared station · small groups take turns</span></div></div>
       <p class="workshop-welcome">Beginners welcome. Bring your laptop, charger and a data-capable USB cable or adapter. The practical instructions are in English.</p>
-      <nav class="workshop-nav" aria-label="Workshop guide"><a href="#agenda">Agenda</a><a href="#laptop-setup">Laptop setup</a><a href="#robot-exercise">Robot exercise</a><a href="#useful-links">Useful links</a></nav>
+      <p class="workshop-welcome">Our session follows Hugging Face’s <a href="https://huggingface.co/docs/lerobot/v0.7.1/so101" target="_blank" rel="noopener noreferrer">SO-101 setup</a> and <a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">LeRobot imitation learning tutorial</a>, adapted for one ready robot pair.</p>
+      <nav class="workshop-nav" aria-label="Workshop guide"><a href="#agenda">Agenda</a><a href="#laptop-setup">On your laptop</a><a href="#robot-exercise">Robot exercise</a><a href="#useful-links">Useful links</a></nav>
     </div></header>
     <div class="wrap workshop-content" lang="en">
       <section id="agenda" class="workshop-section">
@@ -44,18 +45,20 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
         <p class="muted">Timings may shift with the group’s progress. While another group uses the robot, prepare your laptop and follow the demonstration.</p>
       </section>
       <section id="laptop-setup" class="workshop-section">
-        <h2>Prepare your laptop</h2>
-        <p>Install <a href="https://github.com/conda-forge/miniforge#download" target="_blank" rel="noopener noreferrer">Miniforge</a> for your operating system and processor. Open Miniforge Prompt on Windows, or a terminal on macOS/Linux. Run these lines one at a time:</p>
-        <Command code={setup} label="Create the workshop environment" />
-        <p class="expected"><strong>Expected:</strong> the terminal shows <code>(bhw-so101)</code>, with Python 3.12 and FFmpeg installed. Then open the setup details below.</p>
+        <h2>Review a real demonstration</h2>
+        <p>Open the official LeRobot pick-and-place example in your browser. Play episode 0, then pause as the gripper closes around the object. Compare the gripper action and state graphs with both camera views. Open another episode and compare its timing and motion. With your partner, name one demonstration quality issue you would check before training. This is a recording review, not a physical replay. No installation or account is needed.</p>
+        <p><a class="btn primary" href="https://huggingface.co/spaces/lerobot/visualize_dataset?path=/lerobot/svla_so101_pickplace/episode_0" target="_blank" rel="noopener noreferrer">Open the pick-and-place example</a></p>
         <details>
-          <summary>Platform notes · read before installing LeRobot</summary>
+          <summary>Install LeRobot to connect your laptop</summary>
+          <h3>Create the environment</h3>
+          <p>Install <a href="https://github.com/conda-forge/miniforge#download" target="_blank" rel="noopener noreferrer">Miniforge</a> for your operating system and processor. Open Miniforge Prompt on Windows, or a terminal on macOS/Linux. Run these lines one at a time:</p>
+          <Command code={setup} label="Create the workshop environment" />
+          <p class="expected"><strong>Expected:</strong> the terminal shows <code>(bhw-so101)</code>, with Python 3.12 and FFmpeg installed.</p>
+          <h3>Platform notes</h3>
           <p><strong>Windows x86-64:</strong> use native Windows and Miniforge Prompt. <strong>Apple Silicon:</strong> use the arm64 installer on macOS 14 or newer. <strong>Linux x86-64:</strong> install these CPU packages in the activated environment before LeRobot:</p>
           <Command code={linuxCPU} label="Linux CPU packages" />
           <p>On an Intel Mac, Chromebook or a laptop that blocks installation, follow the guide and use the shared station. Windows and macOS instructions follow the official guide; they have not been tested on participants’ laptops.</p>
-        </details>
-        <details>
-          <summary>Install LeRobot and check your environment</summary>
+          <h3>Install LeRobot and check</h3>
           <Command code={install} label="Install LeRobot 0.7.1" />
           <p>Download <a href="/workshops/so101/check_setup.py" download>check_setup.py</a> into your workshop folder. Open that folder in the same terminal, then run:</p>
           <Command code={checks} label="Check without moving a robot" />
@@ -69,7 +72,7 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
         <ol class="exercise-steps">
           <li><strong>Identify the connections.</strong> Follow each arm’s USB cable to its controller. Keep the existing motor IDs, power supplies and working calibration.</li>
           <li><strong>Watch one joint.</strong> With the host, move the leader slowly and observe the matching follower joint. Then try the gripper.</li>
-          <li><strong>Move one light object.</strong> Approach, grip, lift, transfer, lower and release between two marked areas. Keep movements small and close to the work surface.</li>
+          <li><strong>Place a light block in a box.</strong> Approach, grip, lift, transfer, lower and release into the box. Keep movements small and close to the work surface.</li>
           <li><strong>Swap roles.</strong> Take turns operating, checking cables and following instructions. Return the arm to its safe resting position before handing over.</li>
         </ol>
         <p class="stop-note"><strong>Know the stop:</strong> park the arm before pressing <code>Ctrl+C</code>; stopping can release motor torque. For unexpected movement, use the host-demonstrated physical power cutoff and keep clear.</p>
@@ -82,6 +85,10 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
           <p>Run it from that same folder with the host present. Stop at an unexpected calibration or mismatch prompt. Do not reassign motor IDs or recalibrate the ready set to solve a connection error.</p>
           <p><strong>Expected:</strong> the follower tracks deliberate leader movements. If no port appears, check the data cable. If a port is busy, close the other serial program. For permission or motor errors, pause for the host.</p>
         </details>
+        <details>
+          <summary>From demonstrations to learning</summary>
+          <p>If the host has tested the camera recording setup, record a short local block-to-box demonstration using the <a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">official tutorial</a> with <code>--dataset.push_to_hub=false</code> to keep the recording local. Otherwise, use the public recording above. Look at how camera frames, robot states and actions form a training example. Continue training later with Hugging Face’s <a href="https://huggingface.co/docs/lerobot/notebooks" target="_blank" rel="noopener noreferrer">official notebooks</a>.</p>
+        </details>
       </section>
       <section id="useful-links" class="workshop-section">
         <h2>Useful links</h2>
@@ -89,8 +96,10 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
           <li><a href="https://luma.com/xxskxame" target="_blank" rel="noopener noreferrer">Event details and updates</a></li>
           <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/installation" target="_blank" rel="noopener noreferrer">LeRobot 0.7.1 installation</a></li>
           <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/so101" target="_blank" rel="noopener noreferrer">SO-101 setup and calibration</a></li>
-          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">Official teleoperation guide</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">Hugging Face imitation learning tutorial</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/using_dataset_tools" target="_blank" rel="noopener noreferrer">Official LeRobot dataset exercise and viewer guide</a></li>
           <li><a href="https://github.com/TheRobotStudio/SO-ARM100" target="_blank" rel="noopener noreferrer">Hardware and assembly reference</a></li>
+          <li><a href="https://github.com/StevenZhoooooooooooooou/so101-assembly-guide" target="_blank" rel="noopener noreferrer">JHU SO-101 assembly teaching guide · reference</a></li>
         </ul>
       </section>
     </div>
