@@ -20,11 +20,13 @@ const macPackages = 'python -m pip install torch==2.15.0 torchvision==0.29.2 tor
 const install = 'python -m pip install "lerobot[core_scripts,feetech]==0.7.1"';
 const windowsCheck = 'python "%USERPROFILE%\\Downloads\\check_setup.py"';
 const unixCheck = 'python ~/Downloads/check_setup.py';
-const followerCalibration = 'lerobot-calibrate --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower"';
-const leaderCalibration = 'lerobot-calibrate --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="./bhw-calibration/leader"';
-const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower" --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="./bhw-calibration/leader"';
-const record = 'lerobot-record --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower" --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="./bhw-calibration/leader" --dataset.repo_id=local/bhw-demo-01 --dataset.root="./recordings/bhw-demo-01" --dataset.single_task="Move the arm and return to the starting pose" --dataset.num_episodes=1 --dataset.episode_time_s=30 --dataset.reset_time_s=0 --dataset.fps=30 --dataset.video=false --dataset.push_to_hub=false --dataset.no_stamp=true --play_sounds=false';
-const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower" --dataset.repo_id=local/bhw-demo-01 --dataset.root="./recordings/bhw-demo-01" --dataset.episode=0 --play_sounds=false';
+const installWindows = 'powershell -ExecutionPolicy ByPass -c "irm https://bhw.hu/workshops/so101/install.ps1 | iex"';
+const installUnix = 'curl -LsSf https://bhw.hu/workshops/so101/install.sh | sh';
+const followerCalibration = 'lerobot-calibrate --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="calibration/follower"';
+const leaderCalibration = 'lerobot-calibrate --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="calibration/leader"';
+const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="calibration/follower" --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="calibration/leader"';
+const record = 'lerobot-record --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="calibration/follower" --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="calibration/leader" --dataset.repo_id=local/take-1 --dataset.root="recordings/take-1" --dataset.single_task="Move the arm and return to the starting pose" --dataset.num_episodes=1 --dataset.episode_time_s=30 --dataset.reset_time_s=0 --dataset.fps=30 --dataset.video=false --dataset.push_to_hub=false --dataset.no_stamp=true --play_sounds=false';
+const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="calibration/follower" --dataset.repo_id=local/take-1 --dataset.root="recordings/take-1" --dataset.episode=0 --play_sounds=false';
 ---
 <BaseLayout title={title + ' · Budapest Hardware Club'} description={description}
   ogTitle="Control. Record. Replay. — SO-101 Workshop" ogDescription={description}
@@ -45,8 +47,24 @@ const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWE
     <div class="wrap workshop-content" lang="en">
       <section id="laptop-setup" class="workshop-section">
         <h2>Before you arrive: prepare your laptop</h2>
-        <p><strong>Install Miniforge, then LeRobot using the commands for your laptop.</strong> Miniforge creates a separate Python environment. The commands add Python 3.12, FFmpeg and LeRobot 0.7.1 with the SO-101 motor tools. This exercise records joint movements locally; it needs no camera, account or NVIDIA GPU.</p>
-        <h3>1. Choose your laptop and install</h3>
+        <p><strong>Open a terminal, paste one line, press Enter.</strong> It installs Python 3.12 and LeRobot 0.7.1 in their own folder and adds the short <code>so101</code> command. No administrator rights. About 2 GB and a few minutes. No camera, account or NVIDIA GPU needed.</p>
+        <h3>1. Install</h3>
+        <p><strong>Windows:</strong> press Start, type <strong>PowerShell</strong>, open it, paste:</p>
+        <Command code={installWindows} label="Windows · PowerShell" />
+        <p><strong>Mac or Linux:</strong> open <strong>Terminal</strong>, paste:</p>
+        <Command code={installUnix} label="Mac or Linux · Terminal" />
+        <p class="expected"><strong>Ready:</strong> the last lines say <code>SOFTWARE CHECK PASSED</code>. No USB controller is normal at home. Keep a screenshot. If it says <code>SETUP NEEDS ATTENTION</code>, show the lines marked <code>CHECK</code> to the host.</p>
+        <h3>2. At the workshop: four commands</h3>
+        <p>Open a new terminal and type one of these. Each one finds the arms, uses the saved calibration and prints the official LeRobot command it runs.</p>
+        <Command code="so101 calibrate" label="0. Calibrate · motors off, you move the arm by hand" />
+        <Command code="so101 teleop" label="1. Control · moves the robot" />
+        <Command code="so101 record" label="2. Record 30 seconds · moves the robot" />
+        <Command code="so101 replay" label="3. Replay the latest take · moves the robot" />
+        <p class="muted">Check again at any time with <code>so101 check</code>. Everything is saved in the folder <code>so101</code> in your home folder.</p>
+        <details>
+          <summary>Manual install with Miniforge (if the one line is blocked on your laptop)</summary>
+          <p>This is the same software installed step by step. With it you type the official <code>lerobot-…</code> commands shown under each step instead of <code>so101</code>.</p>
+        <p><strong>A. Install</strong></p>
         <p>Use an internet connection and a laptop that allows software installation. Run the lines in order. If a line fails, stop and keep the error.</p>
         <details name="platform-setup">
           <summary>Windows · Intel or AMD, 64-bit</summary>
@@ -69,12 +87,13 @@ const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWE
           <Command code={[setup, 'conda install -y -c conda-forge evdev', cpu, install].join('\n')} label="Linux · Terminal" />
         </details>
         <p class="muted">Intel Mac, Chromebook, Windows ARM or installation blocked? Use a prepared laptop with your partner at the robot station.</p>
-        <h3>2. Run the software check</h3>
+        <p><strong>B. Run the software check</strong></p>
         <p>Click <a href="/workshops/so101/check_setup.py" download="check_setup.py">Download check_setup.py</a> and save it with that name in your <strong>Downloads</strong> folder. In the same terminal used for installation, run the line for your system. The check does not move a robot.</p>
         <Command code={windowsCheck} label="Windows · run the downloaded check" />
         <Command code={unixCheck} label="Mac or Linux · run the downloaded check" />
         <p class="expected"><strong>Ready for the workshop software:</strong> the final result says <code>SOFTWARE CHECK PASSED</code>. Zero serial ports is normal before a controller is connected. Keep a screenshot of the result.</p>
         <p>If it says <code>SETUP NEEDS ATTENTION</code>, keep the lines marked <code>CHECK</code>. If a command is missing, first run <code>conda activate bhw-so101</code>. Each new terminal needs that activation.</p>
+        </details>
         <h3>3. Bring the connections</h3>
         <p>Bring your charger and an adapter or hub if your laptop needs one to connect <strong>both USB data cables at once</strong>. At the station, identify both ports with the host, then follow step 0 to calibrate or reuse the verified calibration for this exact robot pair.</p>
         <details>
@@ -95,14 +114,12 @@ const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWE
         <p>Work with your partner and the host. Support the arms, stop the running program and park the follower before handover. Clamp both bases, clear the movement area, and identify the physical motor power cutoff. The host checks that each controller has the correct power supply and that both USB cables carry data.</p>
         <details open>
           <summary>Commands for a host-approved laptop handover</summary>
-          <p>List ports before and after connecting each controller. Identify two distinct ports and label their roles. Connect one controller at a time to see which port appears:</p>
-          <Command code="python -m serial.tools.list_ports -v" label="Find the controller ports" />
-          <p>Examples only: Windows <code>COM3</code> and <code>COM4</code>; Linux <code>/dev/ttyACM0</code> or <code>/dev/ttyUSB0</code>; macOS <code>/dev/cu.usbmodem...</code> or <code>/dev/cu.usbserial...</code>. Use the actual two ports on your laptop. Do not guess which one is the follower.</p>
-          <p>On your first visit, create a workshop folder in your terminal. If it already exists, skip the first line:</p>
-          <Command code={'mkdir bhw-workshop\ncd bhw-workshop\nconda activate bhw-so101'} label="Create the workshop folder" />
-          <p>For an already calibrated pair, copy the host’s <code>bhw-calibration</code> folder into it. This contains the matching calibration JSON files in <code>follower/</code> and <code>leader/</code>. In all commands below, replace <code>FOLLOWER_PORT</code>, <code>FOLLOWER_ID</code>, <code>LEADER_PORT</code> and <code>LEADER_ID</code> with the host-checked values. For example, the host may use <code>bhw-follower</code> and <code>bhw-leader</code>. For existing calibration, each ID must match its JSON filename, without <code>.json</code>. Keep these same four values throughout the workshop.</p>
-          <p>Run every command from that same folder with the host present. Do not run two robot programs at once. Stop at an unexpected calibration or mismatch prompt. Do not reassign motor IDs to solve a connection error.</p>
-          <p>If no port appears, check the data cable and controller driver. For a busy port, close the other serial program. On Windows, check Device Manager and install only the driver for the actual USB adapter if needed. On Linux, check serial device permissions with the host; group membership changes may require signing out and back in. For motor errors, stop and check power, connectors and the configured IDs with the host.</p>
+          <p>Plug in both USB cables and both power supplies, then run:</p>
+          <Command code="so101 ports" label="Find the leader and the follower" />
+          <p>It asks you to unplug the leader (the arm with the handle) for a moment. That tells it which port is which, and it remembers the answer. The other commands ask again by themselves if a port changes.</p>
+          <p>For an already calibrated pair, copy the host’s <code>follower</code> and <code>leader</code> calibration folders into <code>so101/calibration</code> in your home folder. Then skip step 0.</p>
+          <p>Run every command with the host present. Do not run two robot programs at once. Stop at an unexpected calibration or mismatch prompt. Do not reassign motor IDs to solve a connection error.</p>
+          <p>If no port appears, check the data cable and controller driver. For a busy port, close the other serial program. On Windows, check Device Manager and install only the driver for the actual USB adapter if needed. On Linux, <code>so101 check</code> prints the one permission command to run; sign out and back in afterwards. For motor errors, stop and check power, connectors and the configured IDs with the host.</p>
         </details>
         <details>
           <summary>For the host: before participants arrive</summary>
@@ -116,23 +133,22 @@ const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWE
         <p><strong>Goal:</strong> make the leader and follower agree on joint positions. Do this before the first teleoperation of a new or uncalibrated pair. Follow the <a href="#connect-your-laptop">connection steps above</a> first.</p>
         <p class="stop-note"><strong>Safety:</strong> only calibrate with the host. Support the links because motor torque can be disabled. Never force a joint against its stop or into the base, another link or a cable. Keep fingers out of the gripper. Stop if a joint binds, moves unexpectedly or cannot reach its normal range.</p>
         <p>For today's shared, already prepared station, the host demonstrates calibration once. Each team normally reuses the saved files for this exact pair. Back up known-good files before any supervised recalibration. The motor IDs and baud rate must already be configured; do not run motor setup on the ready pair.</p>
-        <h3>A. Calibrate the follower</h3>
-        <p>Replace the two placeholders with the actual follower port and ID. Run this from your workshop folder:</p>
-        <Command code={followerCalibration} label="0A. Calibrate the follower" />
+        <h3>A. Calibrate</h3>
+        <p>One command calibrates the follower, then the leader:</p>
+        <Command code="so101 calibrate" label="0. Calibrate both arms" />
         <ol class="exercise-steps">
           <li>Wait for the prompt. If an existing calibration is found, the host decides whether to reuse it or follow the prompt to start a new calibration.</li>
           <li>Support the follower and move each joint approximately to the middle of its usable mechanical range. Press Enter when prompted.</li>
           <li>Slowly sweep the six joints through their normal permitted ranges: shoulder pan, shoulder lift, elbow flex, wrist flex, wrist roll and gripper. Do not force any joint. Follow the displayed range readings.</li>
           <li>Press Enter when the prompt asks you to finish. Wait for the command to exit and save the calibration.</li>
         </ol>
-        <h3>B. Calibrate the leader</h3>
-        <p>Use the actual leader port and ID. Run this only after the follower command has finished:</p>
-        <Command code={leaderCalibration} label="0B. Calibrate the leader" />
-        <p>Repeat the same procedure: center the joints, press Enter, move each joint through its permitted range, then press Enter to finish. Support the arm and do not force the gripper.</p>
+        <h3>B. Repeat for the leader</h3>
+        <p>The same command continues with the leader: center the joints, press Enter, move each joint through its permitted range, then press Enter to finish. Support the arm and do not force the gripper. To redo one arm only: <code>so101 calibrate leader</code> or <code>so101 calibrate follower</code>.</p>
+        <details><summary>The official LeRobot commands this runs</summary><Command code={followerCalibration} label="Follower" /><Command code={leaderCalibration} label="Leader" /></details>
         <p><a href="https://huggingface.co/docs/lerobot/main/en/so101#calibrate" target="_blank" rel="noopener noreferrer">Watch the official SO-101 calibration video and instructions.</a></p>
         <h3>C. Check the result</h3>
         <ul class="exercise-steps">
-          <li>Confirm that <code>bhw-calibration/follower/FOLLOWER_ID.json</code> and <code>bhw-calibration/leader/LEADER_ID.json</code> exist (replace the IDs with your actual filenames).</li>
+          <li>Confirm that <code>so101/calibration/follower/follower.json</code> and <code>so101/calibration/leader/leader.json</code> exist in your home folder.</li>
           <li>Check that both calibration commands exited without motor or communication errors. Save a copy of the complete calibration folder for this pair.</li>
           <li>Put both arms in corresponding safe starting poses before enabling teleoperation. The host checks the first small movement and direction.</li>
         </ul>
@@ -140,13 +156,14 @@ const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWE
       </section>
       <section id="robot-exercise" class="workshop-section">
         <h2>1. Control the arm</h2>
-        <p>Complete the <a href="#connect-your-laptop">connection steps</a> and <a href="#calibration">calibration check</a> first. With both arms in corresponding safe starting poses, run the command below. The powered follower copies the leader.</p>
+        <p>Complete the <a href="#connect-your-laptop">connection steps</a> and <a href="#calibration">calibration check</a> first. With both arms in corresponding safe starting poses, run: The powered follower copies the leader.</p>
         <ol class="exercise-steps">
           <li>Start with one small, slow movement. Open and close the gripper.</li>
           <li>Practice a short action: move sideways and return, or pick up a light block and put it in a box.</li>
           <li>Return both arms to the starting pose shown by the host. Support the follower if necessary, then press <code>Ctrl+C</code> to stop before recording. Stopping can release motor torque.</li>
         </ol>
-        <details open><summary>Command: start teleoperation</summary><p>Replace the ports and IDs with the values checked by the host. Run every workshop command from the same workshop folder.</p><Command code={teleop} label="1. Teleoperate · moves the robot" /></details>
+        <Command code="so101 teleop" label="1. Teleoperate · moves the robot" />
+        <details><summary>The official LeRobot command this runs</summary><p>Replace the ports and IDs with your own values.</p><Command code={teleop} label="1. Teleoperate · moves the robot" /></details>
         <p class="expected"><strong>Result:</strong> you can control the follower from the leader through your laptop.</p>
         <p class="stop-note"><strong>Before moving:</strong> the host shows the physical power cutoff. Keep hands away from the powered arm. Stop and call the host if movement is unexpected.</p>
       </section>
@@ -158,9 +175,10 @@ const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWE
           <li>Move the leader to perform your practiced action. Return to the starting pose.</li>
           <li>The take ends after 30 seconds. To finish sooner, keep the terminal focused and press <code>n</code> or the right arrow. Wait for saving to finish.</li>
         </ol>
-        <details open><summary>Command: record one take</summary><p>Use the same ports, IDs and calibration as in step 1. This saves one take locally and disables uploading.</p><Command code={record} label="2. Record your demonstration · moves the robot" /></details>
-        <p class="expected"><strong>Result:</strong> your movement is saved as episode <code>0</code> in <code>recordings/bhw-demo-01</code> on your laptop.</p>
-        <p>For a fresh take later, change <code>bhw-demo-01</code> to <code>bhw-demo-02</code> everywhere in both the record and replay commands. Keep the first recording.</p>
+        <Command code="so101 record" label="2. Record your demonstration · moves the robot" />
+        <details><summary>The official LeRobot command this runs</summary><p>This saves one take locally and disables uploading.</p><Command code={record} label="2. Record your demonstration · moves the robot" /></details>
+        <p class="expected"><strong>Result:</strong> your movement is saved as <code>take-1</code> in <code>so101/recordings</code> on your laptop.</p>
+        <p>Run <code>so101 record</code> again for another take. Each take gets the next number and earlier takes are kept.</p>
       </section>
       <section id="replay" class="workshop-section">
         <h2>3. Make the arm repeat it</h2>
@@ -169,7 +187,9 @@ const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWE
           <li>Clear the movement area and run the replay command.</li>
           <li>Leave the leader alone. Watch the follower repeat your saved movement once.</li>
         </ol>
-        <details open><summary>Command: replay your recording</summary><p>This reads episode 0 from your laptop. It uses the same follower and calibration as the recording.</p><Command code={replay} label="3. Replay the saved movement · moves the robot" /><p><code>Ctrl+C</code> interrupts playback. Keep the physical power cutoff accessible; disconnecting can release motor torque.</p></details>
+        <Command code="so101 replay" label="3. Replay the saved movement · moves the robot" />
+        <p><code>Ctrl+C</code> interrupts playback. Keep the physical power cutoff accessible; disconnecting can release motor torque. To replay an earlier take, add its number: <code>so101 replay 1</code>.</p>
+        <details><summary>The official LeRobot command this runs</summary><p>It reads episode 0 of the take from your laptop and uses the same follower and calibration as the recording.</p><Command code={replay} label="3. Replay the saved movement · moves the robot" /></details>
         <p class="expected"><strong>Success:</strong> the follower repeats the action you demonstrated, while you leave the leader untouched.</p>
         <p>Playback repeats saved joint commands. Keep the robot calibration and object positions the same. The first target is sent immediately, so the starting-pose check matters.</p>
       </section>
