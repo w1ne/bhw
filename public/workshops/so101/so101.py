@@ -7,6 +7,7 @@ calibration files filled in, and prints the full command it runs.
     so101 check       software and USB check; does not move a robot
     so101 ports       find which USB port is the leader and which the follower
     so101 calibrate   calibrate the connected arms (torque off, move by hand)
+    so101 ids leader  new arm only: give the motors their IDs, one motor at a time
     so101 teleop      the follower copies the leader
     so101 record      teleoperate and save a 30 second take
     so101 replay      the follower repeats the latest take (or: so101 replay 2)
@@ -254,11 +255,23 @@ def calibrate(arguments):
         say(f"\n--- {role.upper()}: {LOOK[role]} ---")
         code = run("lerobot-calibrate", arm(role, config))
         if code:
-            say(f"\nThe {role} was not saved. Every joint must be moved, the gripper too:")
-            say("open and close it fully before the last Enter.")
-            say(f"Try again with: so101 calibrate {role}")
+            say(f"\nThe {role} was not saved.")
+            say("Motors missing? Check the motor power and cables. On a new arm set the IDs first:")
+            say(f"  so101 ids {role}")
+            say("Same min and max? Move every joint through its range, the gripper too.")
+            say(f"Then try again: so101 calibrate {role}")
             return code
     return 0
+
+
+def ids(arguments):
+    """Give the motors of a new arm their IDs, one motor at a time (official LeRobot setup)."""
+    role = next((item for item in arguments if item in ROLES), None)
+    if role is None:
+        stop("say which arm: so101 ids leader   or   so101 ids follower")
+    say("New motors all have the ID 1, so they are set one at a time.")
+    say("Follow the prompts: connect only the named motor to the controller board, press Enter, repeat.")
+    return run("lerobot-setup-motors", arm(role, load()))
 
 
 def teleop(_):
@@ -302,7 +315,7 @@ def replay(arguments):
         "--dataset.episode=0", "--play_sounds=false"])
 
 
-COMMANDS = {"check": check, "ports": find, "calibrate": calibrate, "teleop": teleop,
+COMMANDS = {"check": check, "ports": find, "ids": ids, "calibrate": calibrate, "teleop": teleop,
             "teleoperate": teleop, "record": record, "replay": replay}
 
 
