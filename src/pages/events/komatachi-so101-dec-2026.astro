@@ -19,7 +19,8 @@ const setup = 'conda create -y -n bhw-so101 -c conda-forge python=3.12 pip ffmpe
 const cpu = 'python -m pip install torch==2.15.0 torchvision==0.29.2 torchcodec==0.17.0 --index-url https://download.pytorch.org/whl/cpu';
 const macPackages = 'python -m pip install torch==2.15.0 torchvision==0.29.2 torchcodec==0.17.0';
 const install = 'python -m pip install "lerobot[core_scripts,feetech]==0.7.1"';
-const checks = 'python -c "import urllib.request; urllib.request.urlretrieve(\'https://bhw.hu/workshops/so101/check_setup.py\', \'check_setup.py\')"\npython check_setup.py';
+const windowsCheck = 'python "%USERPROFILE%\\Downloads\\check_setup.py"';
+const unixCheck = 'python ~/Downloads/check_setup.py';
 const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower" --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="./bhw-calibration/leader"';
 ---
 <BaseLayout title={title + ' · Budapest Hardware Club'} description={description}
@@ -66,8 +67,9 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
         </details>
         <p class="muted">Intel Mac, Chromebook, Windows ARM or installation blocked? Bring the laptop for the browser exercise and use a prepared laptop with your partner at the robot station.</p>
         <h3>2. Run the software check</h3>
-        <p>In the same terminal, run these two lines. They download <a href="/workshops/so101/check_setup.py" download>check_setup.py</a> and check the installation without moving a robot:</p>
-        <Command code={checks} label="All three systems · check your installation" />
+        <p>Click <a href="/workshops/so101/check_setup.py" download="check_setup.py">Download check_setup.py</a> and save it with that name in your <strong>Downloads</strong> folder. In the same terminal used for installation, run the line for your system. The check does not move a robot.</p>
+        <Command code={windowsCheck} label="Windows · run the downloaded check" />
+        <Command code={unixCheck} label="Mac or Linux · run the downloaded check" />
         <p class="expected"><strong>Ready for the workshop software:</strong> the final result says <code>SOFTWARE CHECK PASSED</code>. Zero serial ports is normal before a controller is connected. Keep a screenshot of the result.</p>
         <p>If it says <code>SETUP NEEDS ATTENTION</code>, keep the lines marked <code>CHECK</code>. If a command is missing, first run <code>conda activate bhw-so101</code>. Each new terminal needs that activation.</p>
         <h3>3. Bring the connections</h3>
