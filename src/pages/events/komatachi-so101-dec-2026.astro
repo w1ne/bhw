@@ -77,8 +77,9 @@ const replay = 'lerobot-replay --robot.type=so101_follower --robot.port="FOLLOWE
         <p>Bring your charger and an adapter or hub if your laptop needs one to connect <strong>both USB data cables at once</strong>. At the station, the host checks the two ports and supplies the calibration files for the exact robot pair.</p>
         <details>
           <summary>Verified: Windows, macOS and Linux software</summary>
-          <p id="verification-status">On 12 December 2026, clean Miniforge installations passed on Ubuntu 24.04, Windows Server 2022 and Apple Silicon macOS 15. Each passed all 21 software checks. A separate test also decoded a frame from a generated video.</p>
-          <p>Read the reports: <a href="/workshops/so101/verification/windows-2022.json">Windows</a> · <a href="/workshops/so101/verification/macos-15-arm64.json">macOS</a> · <a href="/workshops/so101/verification/ubuntu-24.04.json">Ubuntu</a> · <a href="https://github.com/w1ne/bhw/actions/runs/48911106454" target="_blank" rel="noopener noreferrer">Full installation test</a>.</p>
+          <p id="verification-status">On 12 December 2026, clean Miniforge installations passed on Ubuntu 24.04, Windows Server 2022 and Apple Silicon macOS 15. Each passed all 25 software checks, including the record and replay commands.</p>
+          <p>An additional test saved and reloaded a local recording, then checked that the official replay code sent its actions in order. That test used generated data and a fake robot object.</p>
+          <p>Read the reports: <a href="/workshops/so101/verification/windows-2022.json">Windows</a> · <a href="/workshops/so101/verification/macos-15-arm64.json">macOS</a> · <a href="/workshops/so101/verification/ubuntu-24.04.json">Ubuntu</a> · <a href="https://github.com/w1ne/bhw/actions/runs/48936974917" target="_blank" rel="noopener noreferrer">Full software test</a>.</p>
           <p>The check verifies packages, native imports, command startup and serial-port listing. These test machines had no workshop robot connected. Your laptop’s USB controllers, drivers, calibration and motor movement still need the host’s check.</p>
         </details>
       </section>

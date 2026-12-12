@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/workshop-laptop-check.yml
       - public/workshops/so101/check_setup.py
+      - tests/workshop-record-replay.py
 
 permissions:
   contents: read
@@ -58,6 +59,13 @@ jobs:
           conda activate bhw-so101
           ffmpeg -v error -f lavfi -i testsrc2=size=64x64:rate=5 -t 1 -c:v mpeg4 -y smoke.mp4
           python -c "from torchcodec.decoders import VideoDecoder; d=VideoDecoder('smoke.mp4'); assert len(d)==5; assert tuple(d[0].shape)==(3,64,64); print('VIDEO DECODE PASSED: 5 frames, 64x64')"
+      - name: Check local recording and replay with synthetic test data
+        env:
+          HF_HUB_OFFLINE: "1"
+          HF_DATASETS_OFFLINE: "1"
+        run: |
+          conda activate bhw-so101
+          python tests/workshop-record-replay.py
       - name: Record resolved package versions
         if: always()
         run: |

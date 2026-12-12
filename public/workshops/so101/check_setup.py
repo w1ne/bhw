@@ -8,6 +8,7 @@ import importlib
 import importlib.metadata
 from datetime import datetime, timezone
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -21,6 +22,12 @@ def main():
     checks = []
     versions = {}
     commands_tested = []
+    # Windows pipes otherwise default to a legacy code page. LeRobot help
+    # contains Unicode; use UTF-8 only for these captured child processes.
+    child_env = os.environ.copy()
+    if os.name == "nt":
+        child_env["PYTHONIOENCODING"] = "utf-8"
+    child_encoding = "utf-8" if os.name == "nt" else None
 
     def add(name, passed, detail):
         checks.append({"check": name, "passed": bool(passed), "detail": str(detail)})
@@ -48,7 +55,7 @@ def main():
     except Exception as error:
         add("Dependency compatibility", False, str(error))
 
-    for command in ("lerobot-info", "lerobot-calibrate", "lerobot-teleoperate"):
+    for command in ("lerobot-info", "lerobot-calibrate", "lerobot-teleoperate", "lerobot-record", "lerobot-replay"):
         add(command, bool(shutil.which(command)), "Available" if shutil.which(command) else "Not on this environment's PATH")
 
     # --help exits while parsing arguments, before device construction or
@@ -60,6 +67,10 @@ def main():
          ("so101_leader", "--teleop.port", "--teleop.id", "--teleop.calibration_dir")),
         ("SO-101 teleoperation CLI", "lerobot-teleoperate", ["--robot.type=so101_follower", "--teleop.type=so101_leader", "--help"],
          ("so101_follower", "so101_leader", "--robot.port", "--teleop.port", "--robot.calibration_dir", "--teleop.calibration_dir")),
+        ("SO-101 recording CLI", "lerobot-record", ["--robot.type=so101_follower", "--teleop.type=so101_leader", "--help"],
+         ("--dataset.repo_id", "--dataset.root", "--dataset.single_task", "--dataset.num_episodes", "--dataset.episode_time_s", "--dataset.push_to_hub", "--dataset.no_stamp", "--dataset.video")),
+        ("SO-101 replay CLI", "lerobot-replay", ["--robot.type=so101_follower", "--help"],
+         ("--robot.port", "--robot.calibration_dir", "--dataset.repo_id", "--dataset.root", "--dataset.episode")),
     )
     for name, command, arguments, required_options in help_checks:
         executable = shutil.which(command)
@@ -67,7 +78,8 @@ def main():
         try:
             if not executable:
                 raise FileNotFoundError(f"{command} is not on this environment's PATH")
-            result = subprocess.run([executable, *arguments], capture_output=True, text=True, timeout=45)
+            result = subprocess.run([executable, *arguments], capture_output=True, text=True,
+                                    encoding=child_encoding, env=child_env, timeout=45)
             output = result.stdout + result.stderr
             missing = [option for option in required_options if option not in output]
             tested.update({"returncode": result.returncode, "missing_options": missing})
@@ -120,7 +132,7 @@ def main():
         "ports": ports,
         "software_check_passed": passed,
         "hardware_tested": False,
-        "hardware_checks_not_performed": ["USB controller connection", "motor communication", "calibration", "teleoperation", "gripper operation"],
+        "hardware_checks_not_performed": ["USB controller connection", "motor communication", "calibration", "teleoperation", "recording a physical demonstration", "replaying a physical demonstration", "gripper operation"],
     }
     if "--json" in sys.argv:
         print(json.dumps(report, indent=2))

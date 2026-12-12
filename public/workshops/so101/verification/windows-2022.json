@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "guide": "BHW SO-101 / LeRobot 0.7.1",
-  "checked_at_utc": "2026-12-12T01:15:13Z",
+  "checked_at_utc": "2026-12-12T05:38:46Z",
   "scope": "Software-only check. Serial-port metadata is listed, but no port is opened and no robot is operated.",
   "platform": "Windows-2022Server-10.0.20348-SP0",
   "os": "Windows",
@@ -102,6 +102,16 @@
       "detail": "Available"
     },
     {
+      "check": "lerobot-record",
+      "passed": true,
+      "detail": "Available"
+    },
+    {
+      "check": "lerobot-replay",
+      "passed": true,
+      "detail": "Available"
+    },
+    {
       "check": "Follower calibration CLI",
       "passed": true,
       "detail": "Help loaded with the required SO-101 options; no hardware tested"
@@ -113,6 +123,16 @@
     },
     {
       "check": "SO-101 teleoperation CLI",
+      "passed": true,
+      "detail": "Help loaded with the required SO-101 options; no hardware tested"
+    },
+    {
+      "check": "SO-101 recording CLI",
+      "passed": true,
+      "detail": "Help loaded with the required SO-101 options; no hardware tested"
+    },
+    {
+      "check": "SO-101 replay CLI",
       "passed": true,
       "detail": "Help loaded with the required SO-101 options; no hardware tested"
     },
@@ -170,6 +190,27 @@
     },
     {
       "command": [
+        "lerobot-record",
+        "--robot.type=so101_follower",
+        "--teleop.type=so101_leader",
+        "--help"
+      ],
+      "purpose": "help only; no device connection",
+      "returncode": 0,
+      "missing_options": []
+    },
+    {
+      "command": [
+        "lerobot-replay",
+        "--robot.type=so101_follower",
+        "--help"
+      ],
+      "purpose": "help only; no device connection",
+      "returncode": 0,
+      "missing_options": []
+    },
+    {
+      "command": [
         "ffmpeg",
         "-version"
       ],
@@ -189,25 +230,27 @@
     "motor communication",
     "calibration",
     "teleoperation",
+    "recording a physical demonstration",
+    "replaying a physical demonstration",
     "gripper operation"
   ],
-  "verification_environment": "Native Microsoft Windows Server 2022 Datacenter 10.0.20348 GitHub-hosted runner (AMD64). Software verification only; no workshop robot was connected or operated. This does not constitute a test on every Windows 10 or Windows 11 participant laptop.",
+  "verification_environment": "Native Microsoft Windows Server 2022 10.0.20348 Datacenter GitHub-hosted runner (AMD64). Software verification only; no workshop robot was connected or operated. This does not constitute a test on every Windows 10 or Windows 11 participant laptop.",
   "provenance": {
     "repository": "w1ne/bhw",
-    "commit": "415f6efc7513595fa8d3ad7da31c28445b5c107b",
-    "run_id": 48911106454,
-    "run_url": "https://github.com/w1ne/bhw/actions/runs/48911106454",
-    "job_id": 150426401645,
-    "job_url": "https://github.com/w1ne/bhw/actions/runs/48911106454/job/150426401645",
+    "commit": "2b6eeaaff65db11a4a162bc8b67cfa56c71d2ea0",
+    "run_id": 48936974917,
+    "run_url": "https://github.com/w1ne/bhw/actions/runs/48936974917",
+    "job_id": 150512538811,
+    "job_url": "https://github.com/w1ne/bhw/actions/runs/48936974917/job/150512538811",
     "job_conclusion": "success",
     "runner_image": "windows-2022",
     "runner_image_version": "20261207.389.1",
-    "operating_system_version": "Microsoft Windows Server 2022 Datacenter 10.0.20348",
+    "operating_system_version": "Microsoft Windows Server 2022 10.0.20348 Datacenter",
     "extracted_from": "GitHub Actions decoded job logs"
   },
   "video_decode": {
     "passed": true,
-    "checked_at_utc": "2026-12-12T01:15:19.2960071Z",
+    "checked_at_utc": "2026-12-12T05:38:51.7858764Z",
     "generated_video_frame_count": 5,
     "decoded_frame_indices": [
       0
@@ -223,5 +266,17 @@
       "python -c \"from torchcodec.decoders import VideoDecoder; d=VideoDecoder('smoke.mp4'); assert len(d)==5; assert tuple(d[0].shape)==(3,64,64); print('VIDEO DECODE PASSED: 5 frames, 64x64')\""
     ],
     "log_result": "VIDEO DECODE PASSED: 5 frames, 64x64"
+  },
+  "record_replay_integration": {
+    "software_integration": true,
+    "hardware_tested": false,
+    "synthetic_test_data": true,
+    "lerobot_version": "0.7.1",
+    "local_episode_roundtrip_passed": true,
+    "official_replay_fake_robot_passed": true,
+    "ordered_actions_delivered": 5,
+    "disconnect_verified": true,
+    "scope": "Dataset write/finalize/reload and official replay with a patched fake robot factory. No ports opened.",
+    "checked_at_utc": "2026-12-12T05:38:58.5613126Z"
   }
 }
