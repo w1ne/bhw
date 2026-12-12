@@ -1,0 +1,66 @@
+name: Workshop laptop installation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [workshop/laptop-verification]
+    paths:
+      - .github/workflows/workshop-laptop-check.yml
+      - public/workshops/so101/check_setup.py
+
+permissions:
+  contents: read
+
+jobs:
+  software:
+    name: ${{ matrix.os }} software check
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
+        with:
+          miniforge-version: "26.9.4-2"
+          activate-environment: ""
+          auto-activate: false
+          channels: conda-forge
+          channel-priority: strict
+      - name: Install the participant environment
+        env:
+          PARTICIPANT_OS: ${{ runner.os }}
+        run: |
+          conda create -y -n bhw-so101 -c conda-forge python=3.12 pip ffmpeg=7.1.1
+          conda activate bhw-so101
+          if [ "$PARTICIPANT_OS" = "Linux" ]; then
+            conda install -y -c conda-forge evdev
+          fi
+          if [ "$PARTICIPANT_OS" = "macOS" ]; then
+            python -m pip install torch==2.15.0 torchvision==0.29.2 torchcodec==0.17.0
+          else
+            python -m pip install torch==2.15.0 torchvision==0.29.2 torchcodec==0.17.0 --index-url https://download.pytorch.org/whl/cpu
+          fi
+          python -m pip install "lerobot[core_scripts,feetech]==0.7.1"
+      - name: Run the participant checker without a robot
+        run: |
+          conda activate bhw-so101
+          python public/workshops/so101/check_setup.py --json
+      - name: Decode a generated video with TorchCodec
+        run: |
+          conda activate bhw-so101
+          ffmpeg -v error -f lavfi -i testsrc2=size=64x64:rate=5 -t 1 -c:v mpeg4 -y smoke.mp4
+          python -c "from torchcodec.decoders import VideoDecoder; d=VideoDecoder('smoke.mp4'); assert len(d)==5; assert tuple(d[0].shape)==(3,64,64); print('VIDEO DECODE PASSED: 5 frames, 64x64')"
+      - name: Record resolved package versions
+        if: always()
+        run: |
+          conda activate bhw-so101
+          python -m pip freeze
+          conda list
