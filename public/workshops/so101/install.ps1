@@ -30,7 +30,11 @@ if (-not $Reuse) {
 Write-Host '== Checking PyTorch native libraries'
 # Out-Host keeps Python stdout out of the function's boolean return value.
 function Test-TorchRuntime {
-  & $Python -c "import torch; assert torch.ones(1).item() == 1; print('PyTorch', torch.__version__)" | Out-Host
+  # PowerShell 5.1 can turn redirected native stderr into ErrorRecords.
+  # A failed import must reach the recovery branch, not terminate the script.
+  $ErrorActionPreference = 'Continue'
+  $PSNativeCommandUseErrorActionPreference = $false
+  & $Python -c "import torch; assert torch.ones(1).item() == 1; print('PyTorch', torch.__version__)" 2>&1 | Out-Host
   return ($LASTEXITCODE -eq 0)
 }
 if (-not (Test-TorchRuntime)) {
