@@ -5,15 +5,15 @@ import Footer from '../../components/Footer.astro';
 import Command from '../../components/workshop/Command.astro';
 import '../../styles/workshop.css';
 const title = 'SO-101 Workshop Guide';
-const description = 'The Budapest Hardware Club × Komatachi SO-101 workshop: agenda, laptop setup and a guided robot-arm exercise.';
+const description = 'Move a control arm by hand, make a robot put a block in a box, and inspect a recording on your laptop. A practical workshop with one shared SO-101 pair.';
 const agenda = [
-  ['13:00–13:15', 'Welcome and robot demo'],
-  ['13:15–14:00', 'Hardware, calibration and laptop setup'],
-  ['14:00–15:00', 'Teleoperation in rotating groups'],
-  ['15:00–15:15', 'Break'],
-  ['15:15–16:00', 'Review a recorded demonstration on your laptop'],
-  ['16:00–16:40', 'Robot practice and demonstration review'],
-  ['16:40–17:00', 'How training works and questions'],
+  ['13:00–13:20', 'Watch the robot copy a hand movement', 'Andrii moves the control arm. See the second arm follow, open its gripper and place a block in a box. Learn how to stop it.'],
+  ['13:20–14:00', 'See how the parts connect', 'Identify the motors, power supplies and two USB connections. Watch the host connect the laptop and explain how each joint gets its position reference.'],
+  ['14:00–15:00', 'Take your first robot turn', 'Work in pairs. One person controls the arm; the other watches the moving robot. Pick up the block, put it in the box, then swap.'],
+  ['15:00–15:15', 'Break', ''],
+  ['15:15–15:35', 'Find the grip and release on your laptop', 'Open the linked recording. Find when the robot grips the block and when it releases it. Write down both times.'],
+  ['15:35–16:40', 'Finish turns and try the task again', 'Complete the first round, then change the block’s starting position. Try again and explain which movement you changed.'],
+  ['16:40–17:00', 'Connect the exercise to robot learning', 'Compare your hand-controlled movements with the recording. The host explains how examples are used to train a model, then answers questions.'],
 ];
 const setup = 'conda create -n bhw-so101 python=3.12\nconda activate bhw-so101\nconda install -c conda-forge ffmpeg';
 const linuxCPU = 'python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0+cpu" "torchvision==0.29.2+cpu" "torchcodec==0.17.0+cpu"';
@@ -22,32 +22,54 @@ const checks = 'python check_setup.py\npython -m pip check';
 const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FOLLOWER_PORT" --robot.id="FOLLOWER_ID" --robot.calibration_dir="./bhw-calibration/follower" --teleop.type=so101_leader --teleop.port="LEADER_PORT" --teleop.id="LEADER_ID" --teleop.calibration_dir="./bhw-calibration/leader"';
 ---
 <BaseLayout title={title + ' · Budapest Hardware Club'} description={description}
-  ogTitle="Build. Connect. Control. — SO-101 Workshop" ogDescription={description}
+  ogTitle="Make a robot pick up a block — SO-101 Workshop" ogDescription={description}
   image="https://bhw.hu/images/events/komatachi-so101-dec12-cover-dark-lime.png">
   <Navigation />
   <main class="workshop-page">
     <header class="workshop-header"><div class="wrap">
       <p class="workshop-brand">Komatachi × Budapest Hardware Club</p>
-      <div class="workshop-intro"><div>
-        <p class="eyebrow">SO-101 workshop guide</p>
-        <h1><span class="en">Build. Connect. Control.</span><span class="hu">Építsd meg. Kösd be. Vezéreld.</span></h1>
-        <p class="lead"><span class="en">Follow the workshop, prepare your laptop and take a turn with a real robot arm.</span><span class="hu">Kövesd a workshopot, készítsd elő a laptopodat, és próbáld ki a robotkart.</span></p>
-      </div><figure><img src="/images/events/komatachi-so101-dec12-cover-dark-lime.png" width="1200" height="630" alt="SO-101 robot arm workshop with Komatachi and Budapest Hardware Club" /><figcaption>Robot photo: TheRobotStudio, Apache 2.0.</figcaption></figure></div>
-      <div class="workshop-meta"><div><strong>Saturday, 12 December 2026</strong><span>13:00–17:00 CET</span></div><div><strong>PUZL CowOrKing</strong><span>Lajos utca 126–130, 1036 Budapest</span></div><div><strong>One ready leader + follower set</strong><span>Shared station · small groups take turns</span></div></div>
-      <p class="workshop-welcome">Beginners welcome. Bring your laptop, charger and a data-capable USB cable or adapter. The practical instructions are in English.</p>
-      <p class="workshop-welcome">Our session follows Hugging Face’s <a href="https://huggingface.co/docs/lerobot/v0.7.1/so101" target="_blank" rel="noopener noreferrer">SO-101 setup</a> and <a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">LeRobot imitation learning tutorial</a>, adapted for one ready robot pair.</p>
-      <nav class="workshop-nav" aria-label="Workshop guide"><a href="#agenda">Agenda</a><a href="#laptop-setup">On your laptop</a><a href="#robot-exercise">Robot exercise</a><a href="#useful-links">Useful links</a></nav>
+      <div class="workshop-intro workshop-intro-clear">
+        <p class="eyebrow">SO-101 hands-on workshop</p>
+        <h1><span class="en">Make a robot pick up a block.</span><span class="hu">Vegyél fel egy kockát robotkarral.</span></h1>
+        <p class="lead"><span class="en">Move one arm by hand. A second, powered arm copies your movements. Your task: pick up a light block and put it in a box.</span><span class="hu">Az egyik kart kézzel mozgatod. A másik, motoros kar követi a mozgásodat. A feladat: vegyél fel egy könnyű kockát, és tedd egy dobozba.</span></p>
+      </div>
+      <div class="workshop-meta"><div><strong>Saturday, 12 December 2026</strong><span>13:00–17:00 CET</span></div><div><strong>PUZL CowOrKing</strong><span>Lajos utca 126–130, 1036 Budapest</span></div><div><strong>One shared robot station</strong><span>Two arms: one for your hand, one that follows</span></div></div>
+      <p class="workshop-welcome">Bring a laptop and charger. You can do the laptop exercise in a browser. Programming experience and software installation are optional.</p>
+      <nav class="workshop-nav" aria-label="Workshop guide"><a href="#agenda">What we will do</a><a href="#robot-exercise">Your robot turn</a><a href="#laptop-practice">Your laptop task</a><a href="#laptop-setup">Optional setup</a></nav>
     </div></header>
     <div class="wrap workshop-content" lang="en">
       <section id="agenda" class="workshop-section">
-        <h2>The afternoon</h2>
-        <div class="agenda-list">{agenda.map(([time, activity]) => <div class="agenda-row"><time>{time}</time><span>{activity}</span></div>)}</div>
-        <p class="muted">Timings may shift with the group’s progress. While another group uses the robot, prepare your laptop and follow the demonstration.</p>
+        <h2>What happens during the afternoon</h2>
+        <p><strong>Watch the host do it, try it yourself, then explain what happened.</strong> Everyone takes a turn at the shared pair. While waiting, watch the current attempt or start the laptop task below.</p>
+        <div class="agenda-list">{agenda.map(([time, activity, action]) => <div class="agenda-row"><time>{time}</time><div><strong>{activity}</strong>{action && <p>{action}</p>}</div></div>)}</div>
+      </section>
+      <section id="robot-exercise" class="workshop-section">
+        <h2>When it is your turn</h2>
+        <p>The host calls up one pair of participants. Allow about four minutes per pair and swap halfway through. The host stays at the station.</p>
+        <ol class="exercise-steps">
+          <li><strong>Move one joint.</strong> Gently move the hand-controlled arm, called the leader. Watch the same joint move on the powered arm, called the follower.</li>
+          <li><strong>Pick up the block.</strong> Open the gripper, lower it around the block and close it. Lift the block just above the table.</li>
+          <li><strong>Put it in the box.</strong> Move above the box, lower the block and open the gripper.</li>
+          <li><strong>Park and swap.</strong> Return the arm to the resting position shown by the host. Let your partner repeat the task.</li>
+        </ol>
+        <p class="expected"><strong>You have completed the task when:</strong> the block is inside the box and the arm is back at rest.</p>
+        <p class="stop-note"><strong>Before moving:</strong> the host shows the physical power cutoff. Keep hands away from the powered arm. Stop and call the host if movement is unexpected.</p>
+      </section>
+      <section id="laptop-practice" class="workshop-section">
+        <h2>On your laptop: find two moments</h2>
+        <p>Open the existing LeRobot example below. It shows a recorded robot moving a block into a box, with camera video and movement graphs.</p>
+        <p><a class="btn primary" href="https://huggingface.co/spaces/lerobot/visualize_dataset?path=/lerobot/svla_so101_pickplace/episode_0" target="_blank" rel="noopener noreferrer">Open the recording</a></p>
+        <ol class="exercise-steps">
+          <li>Play episode 0. Pause when the gripper closes around the block. Note the time.</li>
+          <li>Find when the gripper releases the block into the box. Note that time too.</li>
+          <li>Look at the <code>gripper.pos</code> graph below the video. Find the changes at those two times.</li>
+        </ol>
+        <p class="expected"><strong>Your result:</strong> two timestamps and an explanation of how the gripper movement appears in the data. Compare your answer with a partner.</p>
+        <p>At the end, we use this example to explain robot learning: recordings provide examples of what the robot sees and which movement follows. Training is a next step after this session.</p>
       </section>
       <section id="laptop-setup" class="workshop-section">
-        <h2>Review a real demonstration</h2>
-        <p>Open the official LeRobot pick-and-place example in your browser. Play episode 0, then pause as the gripper closes around the object. Compare the gripper action and state graphs with both camera views. Open another episode and compare its timing and motion. With your partner, name one demonstration quality issue you would check before training. This is a recording review, not a physical replay. No installation or account is needed.</p>
-        <p><a class="btn primary" href="https://huggingface.co/spaces/lerobot/visualize_dataset?path=/lerobot/svla_so101_pickplace/episode_0" target="_blank" rel="noopener noreferrer">Open the pick-and-place example</a></p>
+        <h2>Optional: connect your own laptop</h2>
+        <p>The shared station uses the host’s laptop. If you also want to connect yours, install the tools below and ask the host to check the setup before a handover.</p>
         <details>
           <summary>Install LeRobot to connect your laptop</summary>
           <h3>Create the environment</h3>
@@ -65,17 +87,6 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
           <p><strong>Expected:</strong> Python <code>3.12.x</code>, LeRobot <code>0.7.1</code>, successful package checks and <code>No broken requirements found.</code> Zero serial ports is normal before connecting a controller.</p>
           <p>If a command is missing, run <code>conda activate bhw-so101</code> again. Show the host any remaining error. The Linux CPU environment and checker were verified; the physical station still needs its host check.</p>
         </details>
-      </section>
-      <section id="robot-exercise" class="workshop-section">
-        <h2>Use the shared robot</h2>
-        <p>The leader is the arm you move by hand. The powered follower copies its motion. Start on the prepared host laptop, then use another laptop only after the host checks its setup.</p>
-        <ol class="exercise-steps">
-          <li><strong>Identify the connections.</strong> Follow each arm’s USB cable to its controller. Keep the existing motor IDs, power supplies and working calibration.</li>
-          <li><strong>Watch one joint.</strong> With the host, move the leader slowly and observe the matching follower joint. Then try the gripper.</li>
-          <li><strong>Place a light block in a box.</strong> Approach, grip, lift, transfer, lower and release into the box. Keep movements small and close to the work surface.</li>
-          <li><strong>Swap roles.</strong> Take turns operating, checking cables and following instructions. Return the arm to its safe resting position before handing over.</li>
-        </ol>
-        <p class="stop-note"><strong>Know the stop:</strong> park the arm before pressing <code>Ctrl+C</code>; stopping can release motor torque. For unexpected movement, use the host-demonstrated physical power cutoff and keep clear.</p>
         <details>
           <summary>Commands for a host-approved laptop handover</summary>
           <p>List ports before and after connecting each controller. Identify two distinct ports and label their roles:</p>
@@ -86,20 +97,19 @@ const teleop = 'lerobot-teleoperate --robot.type=so101_follower --robot.port="FO
           <p><strong>Expected:</strong> the follower tracks deliberate leader movements. If no port appears, check the data cable. If a port is busy, close the other serial program. For permission or motor errors, pause for the host.</p>
         </details>
         <details>
-          <summary>From demonstrations to learning</summary>
-          <p>If the host has tested the camera recording setup, record a short local block-to-box demonstration using the <a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">official tutorial</a> with <code>--dataset.push_to_hub=false</code> to keep the recording local. Otherwise, use the public recording above. Look at how camera frames, robot states and actions form a training example. Continue training later with Hugging Face’s <a href="https://huggingface.co/docs/lerobot/notebooks" target="_blank" rel="noopener noreferrer">official notebooks</a>.</p>
+          <summary>For the host: before participants arrive</summary>
+          <p>Clamp both bases. Place a light block and a box on the table. Check the supplies and accessible power cutoff, then complete the task on the working laptop. Keep its software, motor IDs and calibration unchanged. Open the example recording on the main screen. Write down the actual ports and calibration IDs before any laptop handover.</p>
+          <p>Show the stop before each new operator starts. For a normal software stop, park the arm before pressing <code>Ctrl+C</code>; stopping can release motor torque.</p>
         </details>
       </section>
       <section id="useful-links" class="workshop-section">
-        <h2>Useful links</h2>
+        <h2>The lessons we use</h2>
+        <p>Adapted from Hugging Face’s LeRobot material for our shared robot station.</p>
         <ul class="workshop-links">
-          <li><a href="https://luma.com/xxskxame" target="_blank" rel="noopener noreferrer">Event details and updates</a></li>
-          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/installation" target="_blank" rel="noopener noreferrer">LeRobot 0.7.1 installation</a></li>
-          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/so101" target="_blank" rel="noopener noreferrer">SO-101 setup and calibration</a></li>
-          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">Hugging Face imitation learning tutorial</a></li>
-          <li><a href="https://huggingface.co/docs/lerobot/using_dataset_tools" target="_blank" rel="noopener noreferrer">Official LeRobot dataset exercise and viewer guide</a></li>
-          <li><a href="https://github.com/TheRobotStudio/SO-ARM100" target="_blank" rel="noopener noreferrer">Hardware and assembly reference</a></li>
-          <li><a href="https://github.com/StevenZhoooooooooooooou/so101-assembly-guide" target="_blank" rel="noopener noreferrer">JHU SO-101 assembly teaching guide · reference</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/so101" target="_blank" rel="noopener noreferrer">SO-101 connections and calibration</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/using_dataset_tools" target="_blank" rel="noopener noreferrer">How to read the recorded movements</a></li>
+          <li><a href="https://huggingface.co/docs/lerobot/v0.7.1/il_robots" target="_blank" rel="noopener noreferrer">Recording demonstrations and training a model</a></li>
+          <li><a href="https://github.com/StevenZhoooooooooooooou/so101-assembly-guide" target="_blank" rel="noopener noreferrer">Johns Hopkins SO-101 assembly guide</a></li>
         </ul>
       </section>
     </div>

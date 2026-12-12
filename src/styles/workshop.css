@@ -19,3 +19,5 @@
 .exercise-steps{padding-left:22px;margin:20px 0}.exercise-steps li{padding-left:4px;margin:13px 0}.stop-note{padding:14px 18px;border-left:3px solid var(--accent);background:var(--bg-soft);font-size:15px}
 .workshop-links{padding-left:20px;margin:0}.workshop-links li{margin:7px 0}.workshop-page button,.workshop-page a{touch-action:manipulation}
 @media(max-width:680px){.workshop-header{padding-top:28px}.workshop-intro{grid-template-columns:1fr;gap:24px}.workshop-intro h1{font-size:3rem;max-width:14ch}.workshop-intro .lead{font-size:18px}.workshop-intro figure{max-width:480px}.workshop-meta{grid-template-columns:1fr;gap:12px;margin-top:22px}.workshop-nav{gap:10px 20px}.workshop-section{padding:30px 0}.agenda-row{grid-template-columns:104px 1fr;gap:12px}.workshop-command pre{padding:14px;font-size:13px}.command-label{padding:8px 10px}.workshop-brand{margin-bottom:18px}}
+
+.workshop-intro-clear{display:block;max-width:900px}.workshop-intro-clear h1{max-width:21ch}.workshop-intro-clear .lead{max-width:60ch}.agenda-row strong{display:block;font-size:16px}.agenda-row p{margin:5px 0 0;font-size:15px;color:var(--muted);max-width:65ch}
